@@ -21,3 +21,58 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 #home15{width:min(94vw,520px);max-height:84dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px}#home15 section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#home15 .primary{grid-column:span 2}#home15 button,button.audio,button[data-speak]{min-height:44px;min-width:44px}#home15::backdrop{background:#12211f77}#home15 small{display:block;margin-top:14px}
 @media(max-width:780px){.desktop15,.focus15 header,.focus15 footer{display:none}.focus15 .content{padding-top:calc(env(safe-area-inset-top) + 10px)}}
+
+/* Compact expression and conjugation views */
+.course9 .tools>*,.course9 .strip>*,.verb .strip>*,.exStudy,.formFold,.formFold .strip>*{min-width:0;max-width:100%}
+.course9 .tools input[type=search]{flex:1 1 11rem}
+#stage9 .strip h1{line-height:1.8;margin:0}
+.formFold>summary{cursor:pointer;font-size:1.08rem;font-weight:700;padding:15px 0;color:var(--accent)}
+.formFold>summary::after{content:'펼치기';float:right;font-size:.85rem;font-weight:500}
+.formFold[open]>summary::after{content:'접기'}
+#deck .formFold .forms,.grid9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#deck .forms>div,.grid9 .form9{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere;background:var(--panel)}
+.formFold .strip{gap:6px;margin:5px 0;flex-wrap:wrap}
+.formFold strong,.formFold .full-ja,.formFold .seg-ja{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.readingClips{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
+.spaceJa .piece+.piece{margin-inline-start:.32em}
+.exHead .jpText .piece{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.exHead>.audio,.formFold [data-speak]{flex-shrink:0}
+#customStudy{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,4vw,26px);width:min(94vw,580px);max-height:86dvh;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+#customStudy::backdrop{background:#12211f80}
+#customStudy h2{font-size:1.3rem;margin:6px 0 16px}
+#customStudy .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:12px}
+#customStudy :is(input,select){width:100%;font:inherit;font-size:16px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px;margin-top:4px}
+#customStudy .btn{white-space:normal;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#customStudy .prompt{font-size:1.35rem;line-height:1.7}
+#customStudy .studyNote{border-top:1px solid var(--line);padding-top:12px;line-height:1.8}
+#customStudy [data-close-study]{float:right;margin-left:8px}
+@media(max-width:780px){
+ .course9 .tools,.course9 .strip{margin:10px 0;gap:7px}
+ .course9 .tools :is(select,input){flex:1 1 36%}
+ .course9 .tools input[type=search]{flex-basis:100%}
+ #tabs9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #stage9,.verb .forms>div{padding:12px}
+ #stage9 h1{font-size:1.55rem}
+ #stage9 :is(h2,h3){font-size:1.12rem;line-height:1.65}
+ .course9 :is(.btn,summary),.verb :is(.btn,summary),.readingClips .btn{min-height:44px;white-space:normal}
+ .course9 summary{padding-block:11px}
+ .course9 .btn,.verb .btn{padding:8px 11px}
+ .verb .strip{flex-wrap:wrap}
+ .verb :is(input,select,textarea),#stage9 input{min-width:0;max-width:100%;font-size:16px}
+ .verb,.course9,.exStudy,.verb .forms,.verb .face,.course9 .analyse{overflow-wrap:anywhere;min-width:0}
+ .course9 [lang=ja],.verb [lang=ja]{white-space:normal;word-break:normal;overflow-wrap:anywhere}
+ .exStudy .jpText .piece{line-height:2.15}
+ .course9 .exStudy{padding-block:10px}
+}
+@media(max-width:519px){
+ #deck .formFold .forms,.grid9{grid-template-columns:minmax(0,1fr)}
+ #customStudy .answers{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:359px){#customStudy .choices{grid-template-columns:minmax(0,1fr)}}
+
+#customStudy [hidden],#tabs9 button[hidden]{display:none!important}
+#customStudy #respond{margin:12px 0}
+#customStudy .prompt{word-break:keep-all;overflow-wrap:anywhere}
+#customStudy .studyNote:empty{display:none}
+#customStudy form button{margin-top:8px}
+.formFold .strip button[data-speak]{min-width:44px}

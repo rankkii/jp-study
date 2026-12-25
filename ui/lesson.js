@@ -8,7 +8,7 @@ function ruby(ar,mark=''){
  return r?'<ruby>'+main+'<rt>'+escape(r)+'</rt></ruby>':main}).join('')
 }
 function separate(ar){return ar.map(([a,b])=>b||a).join('・')}
-function word(w,r){let a=parts(w,r);if(separate(a)===r)return "<span class=full-ja lang=ja>"+escape(r)+"</span>";return '<span class="jpText" lang="ja">'+ruby(a)+'</span>'}
+function word(w,r){let a=parts(w,r);if(w===r)return '<span class="jpText" lang="ja">'+escape(w)+'</span>';return '<span class="jpText" lang="ja">'+ruby(a)+'</span>'}
 function reading(w,r){if(separate(parts(w,r))===r)return "<span class=full-ja lang=ja>"+escape(r)+"</span>";return '<span class="full-ja" lang="ja">'+escape(r)+'</span><span class="seg-ja" lang="ja">'+escape(separate(parts(w,r)))+'</span>'}
 function report(w,type,r=''){return '<button type="button" class="signal" data-issue="'+escape(w)+'" data-group="'+type+'" data-reading="'+escape(r)+'" aria-label="'+escape(w)+' 오류 신고">오류 신고</button>'}
 const pos={'名詞':'명사','助詞':'조사','動詞':'동사','助動詞':'조동사','代名詞':'대명사','形容詞':'형용사','形状詞':'형용동사','副詞':'부사','接尾辞':'접미사','接頭辞':'접두사','連体詞':'연체사','接続詞':'접속사','感動詞':'감탄사'}
@@ -29,9 +29,16 @@ const labels={ruby:'후리가나',full:'전체 히라가나',split:'한자별 �
 function showSettings(){
  let count=get(issuesKey,[]).length
  settings.innerHTML='<button class="btn" style="float:right" data-close>닫기</button><h2>읽기 설정</h2>'+Object.keys(labels).map(k=>'<label>'+labels[k]+'<input type="checkbox" data-pref="'+k+'" '+(config[k]?'checked':'')+'></label>').join('')+'<p>가운데점은 읽기 구분입니다. 나누기 어려운 표현은 묶어 표시합니다. 설정과 신고 내용은 이 브라우저에 저장됩니다.</p><button class="btn" data-download '+(count?'':'disabled')+'>오류 신고 '+count+'건 JSON 저장</button><p> · </p>'
+ const space=document.createElement('label')
+ space.textContent='예문 띄어 읽기'
+ const check=document.createElement('input')
+ check.type='checkbox';check.checked=document.body.classList.contains('spaceJa')
+ check.onchange=()=>{document.body.classList.toggle('spaceJa',check.checked);store('haru-space',check.checked)}
+ space.append(check);settings.querySelector('label').after(space)
  settings.showModal()
 }
 document.getElementById('rubyBtn').onclick=showSettings
+document.body.classList.toggle('spaceJa',get('haru-space',false)===true)
 settings.onchange=e=>{let k=e.target.dataset.pref;if(!k)return;config[k]=e.target.checked;apply();store(key,config);if(k==='analysis')document.querySelectorAll('.analyse').forEach(d=>d.open=config[k])}
 const kinds=['발음이 이상함','악센트가 이상함','히라가나 오류','한국어 뜻 오류','예문이 부자연스러움','동사 활용형 오류','음성이 힘없이 들림','한자별 읽기 구분 오류','퀴즈 정답 오류','화면 표시 오류','너무 빠름','중간 발음 누락','마지막 발음 잘림','재생 중 끊김','발화 속도가 일정하지 않음','문장 끊어 읽기가 부자연스러움','숨소리 또는 잡음 발생','기타']
 function openIssue(b){

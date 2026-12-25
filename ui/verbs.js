@@ -18,6 +18,15 @@ try{st.wrong=JSON.parse(HaruPlatform.records.getItem(key)||'{}').wrong||st.wrong
  st.current=v[1];saveV()
  let [l,w,r,m,g,t,p,...ex]=v
 /*local:19*/
+ const grid=$('#deck .forms')
+ if(grid){
+  const fold=document.createElement('details')
+  fold.className='formFold';fold.open=!matchMedia('(max-width:780px)').matches
+  const title=document.createElement('summary')
+  title.textContent=grid.previousElementSibling.textContent
+  grid.previousElementSibling.replaceWith(fold)
+  fold.append(title,grid)
+ }
 }
 function change(k,value){
  HaruSound.stop();q=null

@@ -61,7 +61,7 @@ function renderDay(){
  let count=goals.reduce((a,b)=>a+b,0),done=goals.reduce((a,b,i)=>a+Math.min(b,x.tasks[i].length),0)
  let streak=0;for(let i=x.active?0:1;s.history[date(-i)]?.active;i++)streak++
  let lines=(a,p)=>a.map((n,j)=>{let [c,t]=s.stats[p+j]||[0,0];return '<div>'+n+' · '+(t?Math.round(c*100/t)+'% ('+c+'/'+t+')':'미응시')+'</div>'}).join('')
- $('#mainContent').innerHTML='<div class="verb"><h2>오늘의 학습</h2><button class="btn" data-open9 data-write9>오늘의 표현 작문 · 오답·복습 우선 · 오늘 읽고 쓴 표현 '+(row().expressions||[]).length+'개</button><div class="strip"><label>학습 범위 <select id="dayLevel">'+['','5','4','3','2','1'].map(l=>'<option value="'+l+'" '+(s.level===l?'selected':'')+'>'+(l?'N'+l:'전체 급수')+'</option>').join('')+'</select></label>누적 '+Math.floor((+HaruPlatform.records.getItem('haruSeconds')||0)/60)+'분</div><p>'+date()+' · '+streak+'일 연속</p><progress style="width:100%;accent-color:var(--accent)" max="'+(count||1)+'" value="'+done+'"></progress><b>'+done+' / '+count+' · '+(count?Math.floor(done*100/count):0)+'%</b><div class="strip">'+[3,0,1,2,4].map(i=>'<button class="btn" data-day="'+i+'" '+(x.tasks[i].length>=goals[i]||(i===3&&!wrong.length)?'disabled':'')+'>'+names[i]+' '+x.tasks[i].length+'/'+goals[i]+'</button>').join('')+'<button class="btn" data-day="5" '+(due.length?'':'disabled')+'>간격 복습 '+due.length+'</button></div><section id="round"></section><details><summary>오늘의 분량 설정</summary><p>복습 간격은 1·3·7·14·30일입니다. 대상이 부족하면 가능한 만큼만 반영됩니다.</p>'+names.map((n,i)=>'<label class="strip">'+n+'<input type="number" min="0" max="100" value="'+Number(s.limits[i])+'"></label>').join('')+'<button id="setDay" class="btn primary">저장</button></details><details><summary>그룹별·활용별 정답률</summary>'+lines(['','1그룹','2그룹','3그룹'],'g').replace('<div> · 미응시</div>','')+lines(labels,'f')+'</details></div>'
+ $('#mainContent').innerHTML='<div class="verb"><h2>오늘의 학습</h2><button class="btn primary" data-practice="daily">오늘의 랜덤 학습</button> <button class="btn" data-practice="test">맞춤 테스트</button><button class="btn" data-open9 data-write9>오늘의 표현 작문 · 오답·복습 우선 · 오늘 읽고 쓴 표현 '+(row().expressions||[]).length+'개</button><div class="strip"><label>학습 범위 <select id="dayLevel">'+['','5','4','3','2','1'].map(l=>'<option value="'+l+'" '+(s.level===l?'selected':'')+'>'+(l?'N'+l:'전체 급수')+'</option>').join('')+'</select></label>누적 '+Math.floor((+HaruPlatform.records.getItem('haruSeconds')||0)/60)+'분</div><p>'+date()+' · '+streak+'일 연속</p><progress style="width:100%;accent-color:var(--accent)" max="'+(count||1)+'" value="'+done+'"></progress><b>'+done+' / '+count+' · '+(count?Math.floor(done*100/count):0)+'%</b><div class="strip">'+[3,0,1,2,4].map(i=>'<button class="btn" data-day="'+i+'" '+(x.tasks[i].length>=goals[i]||(i===3&&!wrong.length)?'disabled':'')+'>'+names[i]+' '+x.tasks[i].length+'/'+goals[i]+'</button>').join('')+'<button class="btn" data-day="5" '+(due.length?'':'disabled')+'>간격 복습 '+due.length+'</button></div><section id="round"></section><details><summary>오늘의 분량 설정</summary><p>복습 간격은 1·3·7·14·30일입니다. 대상이 부족하면 가능한 만큼만 반영됩니다.</p>'+names.map((n,i)=>'<label class="strip">'+n+'<input type="number" min="0" max="100" value="'+Number(s.limits[i])+'"></label>').join('')+'<button id="setDay" class="btn primary">저장</button></details><details><summary>그룹별·활용별 정답률</summary>'+lines(['','1그룹','2그룹','3그룹'],'g').replace('<div> · 미응시</div>','')+lines(labels,'f')+'</details></div>'
  daily13(s,x,date,save,renderDay)
  $('#dayLevel').onchange=e=>{s.level=e.target.value;save();renderDay()}
  $('#setDay').onclick=()=>{s.limits=[...document.querySelectorAll('.verb > details input[type=number]')].map(e=>Math.min(100,Math.max(0,Math.floor(+e.value))));save();renderDay()}
@@ -101,5 +101,12 @@ function renderDay(){
  }
  }
 }
-return {record,renderDay,expression(id){let x=row();x.active=true;let a=x.expressions??=[];if(!a.includes(id))a.push(id);save()}}
+return {record,renderDay,
+ completed(i){return Object.entries(s.cards13||{}).filter(([k,v])=>k.startsWith('p2|'+i+'|')&&v.last===date()).length},
+ progress(id){return s.cards13?.[id]},
+ mark(id,ok){
+  const cards=s.cards13??={},last=date(),old=cards[id],next=HaruCore.review(old?.step,ok)
+  cards[id]={step:next.step,next:date(next.days),last}
+  row().active=true;save()
+ },expression(id){let x=row();x.active=true;let a=x.expressions??=[];if(!a.includes(id))a.push(id);save()}}
 })()

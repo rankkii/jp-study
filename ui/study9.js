@@ -39,7 +39,7 @@ const select=(k,arr,val)=>'<select aria-label="'+k+'" id="'+k+'">'+arr.map(x=>'<
 const q=k=>panel.querySelector('#'+k)
 panel.innerHTML='<div class="strip"><strong>일본어 표현 연습</strong>'+btn('listen','♪ 듣기 설정')+btn('exit','닫기')+'</div><h2 id="summary"></h2><small>급수는 학습용 분류입니다 · 피치 미확인 항목은 추정하지 않아요</small><details open class="filters15"><summary>과목 · 급수 · 검색</summary><div class="tools">'+select('과목',kinds,card.kind)+select('급수',['전체','N5','N4','N3','N2','N1'],'전체')+'<input id="search9" type="search" placeholder="표현 · 읽기 · 뜻 검색"></div></details><div id="tabs9" class="tools">'+types.map(x=>btn(x,x)).join('')+'</div><div id="stage9"></div><div class="tools">'+btn('prev','← 이전')+btn('random','무작위')+btn('next','다음 →')+'</div>'
 const head=(w,r)=>w===r?w:Lesson.word(w,r)
-const play=(w,r,t)=>'<button class="btn" data-speak="'+w+'" data-read="'+r+'" data-type="'+t+'">♪</button>'
+const play=(w,r,t)=>'<button class="btn" aria-label="'+esc(t==='form'?'활용형 '+w+' 듣기':t==='word'?'표현 '+w+' 듣기':'예문 듣기')+'" data-speak="'+w+'" data-read="'+r+'" data-type="'+t+'">♪</button>'
 const date11=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')}
 function schedule(c,ok){
  const x=mem[id(c)]??={}
@@ -66,13 +66,17 @@ function draw(){
  if(c.kind==='조사'){
  for(const [z,m] of notes13)if((typeof z==='string'?[...z]:z).includes(c.w))h+='<p>'+m+'</p>'
 /*local:67*/
- const z=a.find(x=>pair.includes(x.w)&&x!==c)
- h+='<details><summary>'+c.w+'와 '+z.w+' 비교</summary>'+z.w+' · '+z.m+'<p>'+z.hint+'</p>'+Lesson.sentence(...z.ex[0])+'</details>'
+ const z=a.find(x=>pair?.includes(x.w)&&x!==c)
+ if(z)h+='<details><summary>'+c.w+'와 '+z.w+' 비교</summary>'+z.w+' · '+z.m+'<p>'+z.hint+'</p>'+Lesson.sentence(...z.ex[0])+'</details>'
+ }
+ if(!c.r&&c.kind!=='회화'){
+  const exact=jsutIds[c.w+'|'+c.w]
+  h+=exact&&HaruSound.ready(c.w,c.w)?'<p>'+play(c.w,c.w,'word')+' 표현 듣기</p>':'<small>단독 음원 없음 · 아래 예문에서 발음을 들어 보세요.</small>'
  }
  h+=examples()
  if(c.forms){
 /*local:73*/
- h+='<h3>활용 '+labels.length+'가지</h3>'+c.forms.map(([w,r,y],i)=>'<section class="form9"><small>'+labels[i]+' · 어간 + '+y+'</small><div class="strip"><strong lang="ja">'+head(w,r)+'</strong>'+play(w,r,'form')+Lesson.report(w,'활용형',r)+'</div>'+Lesson.reading(w,r)+'</section>').join('')
+ h+='<details class="formFold" '+(matchMedia('(max-width:780px)').matches?'':'open')+'><summary>활용 '+labels.length+'가지</summary><div class="grid9">'+c.forms.map(([w,r,y],i)=>'<section class="form9"><small>'+labels[i]+' · 어간 + '+y+'</small><div class="strip"><strong lang="ja">'+head(w,r)+'</strong>'+play(w,r,'form')+Lesson.report(w,'활용형',r)+'</div>'+Lesson.reading(w,r)+'</section>').join('')+'</div></details>'
  }
  }else if(mode==='작문'){
  h+='<h2>'+ko+'</h2><p>사용할 표현　'+c.w+'</p><textarea id="draft" placeholder="일본어로 써 보세요" rows="3"></textarea><details><summary>모범 답안과 자기 점검</summary>'+Lesson.sentence(jp,ko)+'<p>□ '+c.rule+'<br>□ 시제와 조사 확인<br>□ '+c.hint+'</p>다른 자연스러운 답도 가능합니다. 자동 채점하지 않습니다.<div class="strip">'+btn('good11','스스로 맞힘')+btn('again11','다시 연습')+'</div><span id="due11"></span></details>'
