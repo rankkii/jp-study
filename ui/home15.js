@@ -5,7 +5,7 @@ const tabs=['오늘의 학습 시작','한자','단어','동사','い형용사',
 function home(){
  let s={},v={}
  try{s=JSON.parse(HaruPlatform.records.getItem('haruKanji-v1')||'{}');v=JSON.parse(HaruPlatform.records.getItem('haru-verbs-1')||'{}')}catch{}
- d.innerHTML='<form method="dialog"><button class="btn" style="float:right">닫기</button></form><h2>하루한자</h2><p>암기한 한자 '+(s?.mastered?.length||0)+' / '+window.KANJI.length+' · 동사 '+(v?.done?.length||0)+' / '+lexicon.length+'</p><section>'+tabs.map((k,i)=>'<button class="btn '+(i?'':'primary')+'" data-home="'+i+'">'+k+'</button>').join('')+'<button class="btn" data-practice="daily">오늘의 랜덤 학습</button><button class="btn" data-practice="test">맞춤 테스트</button></section><small>JSUT 여성 · C 0.90 · 개인 학습용</small>'
+ d.innerHTML='<form method="dialog"><button class="btn" style="float:right">닫기</button></form><h2>나랑 일본어랑</h2><p>암기한 한자 '+(s?.mastered?.length||0)+' / '+window.KANJI.length+' · 동사 '+(v?.done?.length||0)+' / '+lexicon.length+'</p><section>'+tabs.map((k,i)=>'<button class="btn '+(i?'':'primary')+'" data-home="'+i+'">'+k+'</button>').join('')+'<button class="btn" data-practice="daily">오늘의 랜덤 학습</button><button class="btn" data-practice="test">맞춤 테스트</button></section><small>JSUT 여성 · C 0.90 · 개인 학습용</small>'
  d.showModal()
 }
 d.onclick=e=>{
@@ -185,3 +185,146 @@ document.addEventListener('click',e=>{
 })
 })()
 
+
+;(function(){
+const paths=[
+'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10',
+'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+'M8 4H4v17h16V4h-4M8 3h8v4H8ZM8 14l3 3 5-6',
+'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 11l4 4m0-4-4 4m10-4h4m-4 4h3',
+'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 7v6l4 2',
+'M9 4l1-2h4l1 2 3 1 2 0 2 4-2 2v2l2 2-2 4h-3l-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-2L2 9l2-4h3ZM16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z',
+'M9 6l6 6-6 6','M12 2l9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M8 7h.2M16 15h.2M7 14h.2',
+'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 15h.2m4 0h.2m4 0h.2',
+'M3 10h4l5-5v14l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
+'M5 20l1-5L17 4q3-2 4 3L10 18ZM4 21h15',
+'M3 6h18M3 12h18M3 18h18']
+const icon=i=>'<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'
+const flame='<svg class="fire" viewBox="0 0 32 40" aria-hidden="true"><path fill="#d35638" d="M8 12Q9 17 10 17Q17 9 15 1Q26 9 24 17L28 12C44 44-5 48 3 21Z"/><path fill="#ffc55b" d="M16 13C31 36 7 40 8 26L10 21L13 24Z"/><path fill="#fff6ce" d="M17 23Q10 33 17 34Q23 33 17 23"/></svg>'
+const get=s=>document.querySelector(s),click=s=>get(s)?.click(),nav=['홈','학습','테스트','오답노트','학습 기록','설정']
+const logo='<img width="46" height="46" src="./assets/book.svg" alt=""><b>나랑 일본어<span>랑</span></b>'
+function menu(ids,mobile=false){return ids.map(i=>'<button data-n="'+i+'">'+icon(i)+(mobile&&i===4?'기록':nav[i])+'</button>').join('')}
+function stored(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+const page=document.createElement('section')
+page.id='noteHome'
+function activity(){
+ const today=dateKey(),daily=stored('haruDaily-v1'),hist=daily.history||{},dates=new Set(Object.keys(S.days).filter(d=>S.days[d]>0))
+ for(const [d,x] of Object.entries(hist))if(x.active)dates.add(d)
+ const key=n=>{const t=new Date();t.setDate(t.getDate()+n);return t.toLocaleDateString('sv-SE')}
+ let streak=0;for(let i=dates.has(today)?0:1;dates.has(key(-i));i++)streak++
+ const thisWeek=Array.from({length:(new Date().getDay()+6)%7+1},(_,i)=>key(-i)).filter(d=>dates.has(d)).length
+ const done=S.days[today]||0
+ return {streak,thisWeek,done,goal:S.goal,pct:Math.min(100,Math.round(done/S.goal*100)),dates,hist}
+}
+function cards(){
+ const labels=['한자 학습','단어 학습','문법 학습','동사 활용']
+ return '<div class="nCards">'+['漢','語','文','動'].map((k,i)=>'<button data-go="'+[1,2,7,3][i]+'"><strong lang="ja">'+k+'</strong><span>'+labels[i]+icon(6)+'</span></button>').join('')+'</div>'
+}
+const groups=[['오늘의 학습',0],['동사',3],['자동사·타동사','pair'],['い형용사',4],['な형용사',5],['조사',6],['작문',8],['실전 회화',9],['일본 취업',10],['IT 인프라',11],['암기 카드',14],['즐겨찾기',16],['오늘의 듣기','listen'],['집중 모드',19],['오프라인 저장',13]]
+const links=arr=>'<div class="nLinks">'+arr.map(([t,i])=>'<button data-go="'+i+'">'+t+icon(6)+'</button>').join('')+'</div>'
+function progress(){
+ const {done,goal,pct,streak,thisWeek}=activity()
+ return '<div class="nGoal"><section><div><b>오늘의 학습 목표</b><strong>'+pct+'% <small>한자 '+done+' / '+goal+'</small></strong></div><div class="nTrack"><i style="width:'+pct+'%"></i></div></section><aside>'+flame+'<div>연속 학습<strong>'+streak+'일</strong></div></aside><aside>'+icon(8)+'<div>이번 주 학습<strong>'+thisWeek+'일</strong></div></aside></div>'
+}
+function actions(){
+ const goals=stored('haru-mix-goals')
+ const list=['동사','명사','한자','형용사','조사','문법','회화','자타','동사 활용','형용사 활용','단어'].flatMap((x,i)=>{const n=Number.isInteger(goals[i])?goals[i]:i<3?5:0;return n?[x+' '+n]:[]})
+ return '<div class="nActions"><button data-practice="test">'+icon(2)+'맞춤 테스트</button><button data-n="3">'+icon(3)+'오답노트</button><button data-practice="daily">'+icon(7)+'<span>오늘의 랜덤 학습<small>'+esc(list.slice(0,3).join(' · ')+(list.length>3?' 외 '+(list.length-3)+'개 영역':''))+'</small></span>'+icon(6)+'</button></div>'
+}
+function calendar(){
+ const {dates,streak,hist}=activity(),d=new Date(),y=d.getFullYear(),m=d.getMonth()
+ const days=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{const k=new Date(y,m,i+1).toLocaleDateString('sv-SE');return '<span class="'+(dates.has(k)?'hit ':'')+(k===dateKey()?'now':'')+'">'+(i+1)+'</span>'}).join('')
+ const recent=[...dates].sort().reverse().slice(0,5).map(k=>'<li>'+esc(k)+'<b>'+[S.days[k]?'한자 '+S.days[k]+'회':'',hist[k]?.active?'일일 학습':''].filter(Boolean).join(' · ')+'</b></li>').join('')
+ return '<div class="nStats"><div><h3>'+y+'년 '+(m+1)+'월</h3><div class="nCal">'+[...'일월화수목금토'].map(t=>'<b>'+t+'</b>').join('')+'<i></i>'.repeat(new Date(y,m,1).getDay())+days+'</div></div><div><h3>학습 기록</h3><p>누적 한자 학습 <b>'+Object.values(S.days).reduce((a,b)=>a+b,0)+'회</b></p><p>연속 학습 <b>'+streak+'일</b></p><p>한자 테스트 정답률 <b>'+(S.quizTotal?Math.round(S.quizCorrect/S.quizTotal*100)+'%':'—')+'</b></p><h3>최근 학습</h3><ul>'+(recent||'<li>첫 학습을 시작해 보세요.</li>')+'</ul><button class="btn" data-go="stats">상세 기록 보기</button></div></div>'
+}
+function active(n){
+ for(const el of document.querySelectorAll('.nNav [data-n],.mobileHaru [data-n]'))el.setAttribute('aria-current',+el.dataset.n===n?'page':'false')
+}
+function leave(n=1){
+ page.hidden=true;document.body.classList.remove('atHome')
+ active(n)
+}
+function screen(i){
+ if(i===5)return click('#settingsBtn')
+ HaruSound.stop()
+ if(sheet)click('#overlay')
+ if(!get('.course9').hidden)click('[data-c9=exit]')
+ document.body.classList.add('atHome')
+ page.hidden=false;active(i)
+ get('#crumb').textContent=nav[i]
+ const h='<h1>'+nav[i]+'</h1>'
+ const start='<div class="nHello"><h1>오늘도 일본어랑! <span>👋</span></h1><p>매일 조금씩, 일본어와 가까워지는 시간.</p></div>'
+ let html=start+progress()+'<div class="nSection"><h2>학습하기</h2><button data-go="resume">이어서 학습 '+icon(6)+'</button></div>'+cards()+'<h2>실력 확인하기</h2>'+actions()
+ if(i===1)html=h+cards()+'<h2>전체 학습</h2>'+links(groups)
+ if(i===2)html=h+actions()+'<h2>영역별 연습</h2>'+links([['한자 테스트',15],['동사 활용 퀴즈','vtest'],['표현 퀴즈','ctest'],['오늘의 듣기','listen']])
+ if(i===3)html=h+'<p>틀린 문제를 다시 풀고 기억을 확인하세요.</p>'+links([['한자 오답 · '+Object.keys(S.wrong).filter(hasWrong).length,12],['동사 오답 · '+Object.keys(stored('haru-verbs-1').wrong||{}).length,'verr'],['표현 오답','cerr'],['단어 다시 보기','werr'],['오답 전용 테스트','errors']])
+ if(i===4)html=h+calendar()
+ page.innerHTML=html
+ window.scrollTo(0,0)
+}
+function legacy(i){click('#homeOpen');click('[data-home="'+i+'"]')}
+function go(k){
+ if(k==='listen')return click('.betaLine button:last-child')
+ if(k==='errors'){
+  click('#homeOpen');click('#home15 [data-practice=test]');get('#customStudy [name=area]').value='13';return
+ }
+ if(k==='19'){document.body.classList.toggle('focus15');showToast(document.body.classList.contains('focus15')?'집중 모드 켜짐':'집중 모드 꺼짐');return}
+ if(k==='13'){const b=get('footer [data-offline]');b.open=true;b.scrollIntoView();return}
+ leave();window.scrollTo(0,0)
+ if(k==='resume')return click('#quickResume')
+ if(k==='stats'){click('.nav [data-view=stats]');active(4);return}
+ if(['pair','vtest','verr'].includes(k)){
+  legacy(3)
+  if(k==='pair'){const sel=get('[data-sel=filter]');sel.value='pairs';sel.dispatchEvent(new Event('change',{bubbles:true}))}
+  else click(k==='vtest'?'[data-v=test]':'[data-v=miss]')
+ }else if(k==='ctest'||k==='cerr'){
+  const marks=stored('course9')
+  const c=k==='cerr'&&Course9.find(x=>marks[x.kind+'|'+x.w]?.wrong&&x.kind!=='회화')
+  legacy(c?.kind==='조사'?6:c?.kind==='문법'?7:c?.kind==='な형용사'?5:4)
+  click('[data-c9="'+(k==='ctest'?'퀴즈':'오답')+'"]')
+ }else if(k==='werr'){
+  legacy(2);const f=get('#wf'),o=[...f.options].find(e=>/다시|오답|복습/.test(e.text));if(o){f.value=o.value;f.onchange()}
+ }else legacy(+k)
+ if(['12','verr','cerr','werr'].includes(k))active(3)
+ if(['15','vtest','ctest'].includes(k))active(2)
+}
+function theme(){
+ const media=matchMedia('(prefers-color-scheme: dark)'),sel=get('#nTheme')
+ const pref=localStorage.getItem('jp-theme')||(S.dark?'dark':'auto')
+ sel.value=['light','dark','auto'].includes(pref)?pref:'auto'
+ const apply=()=>{
+  const dark=sel.value==='auto'?media.matches:sel.value==='dark'
+  document.documentElement.dataset.theme=dark?'dark':'light'
+  document.body.classList.toggle('dark-mode',dark)
+  get('meta[name=theme-color]').content=dark?'#172337':'#F8F2E6'
+ }
+ sel.onchange=()=>{localStorage.setItem('jp-theme',sel.value);apply()}
+ media.addEventListener('change',apply);apply()
+ get('#settings').addEventListener('close',()=>{apply();if(!page.hidden)screen(+get('.nNav [aria-current=page]').dataset.n)})
+}
+function init(){
+ document.title='나랑 일본어랑'
+ const side=get('.sidebar')
+ side.insertAdjacentHTML('afterbegin','<button class="nLogo" data-n="0">'+logo+'</button><nav class="nNav" aria-label="주 메뉴">'+menu([0,1,2,3,4,5])+'</nav><div class="nBottom">매일 조금씩,<br>일본어와 가까워지는 시간.</div>')
+ get('.mobileHaru').insertAdjacentHTML('beforeend',menu([0,1,2,4],true))
+ get('.topbar').insertAdjacentHTML('afterbegin','<button class="nLogo" data-n="0">'+logo+'</button>')
+ get('#settingsBtn').innerHTML=icon(5)
+ get('#settings form').insertAdjacentHTML('afterbegin','<label class="themeRow">화면 테마<select id="nTheme"><option value="auto">시스템 설정</option><option value="light">라이트</option><option value="dark">다크</option></select></label>')
+ get('#mainContent').before(page)
+ get('footer').childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replaceAll('하루한자','나랑 일본어랑')})
+ const footer=get('footer')
+ const credits=document.createElement('details')
+ credits.innerHTML='<summary>나랑 일본어랑 · 학습 자료 및 출처</summary>'
+ for(const node of [...footer.childNodes])if(!node.dataset?.offline)credits.append(node)
+ footer.append(credits)
+ get('footer').insertAdjacentHTML('beforeend','<details><summary>글꼴 및 획순 자료</summary><a href="./assets/pretendard.txt">Pretendard</a> · <a href="./assets/noto.txt">Noto Sans JP</a> (SIL OFL 1.1)<br>획순 © Ulrich Apel · <a href="https://kanjivg.tagaini.net/" rel="noopener noreferrer" target="_blank">KanjiVG</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener noreferrer" target="_blank">CC BY-SA 3.0</a> · 경로와 번호 좌표 추출, 색상·배치 변경 · <a href="./assets/strokes.bin" download>동일 조건 데이터</a></details>')
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return
+  if(b.dataset.n!=null)screen(+b.dataset.n)
+  else if(b.dataset.go!=null)go(b.dataset.go)
+  else if(b.dataset.view||b.hasAttribute('data-open9'))leave()
+ },true)
+ theme();screen(0)
+}
+document.addEventListener('DOMContentLoaded',init,{once:true})
+})()

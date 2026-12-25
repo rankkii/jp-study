@@ -76,3 +76,221 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 #customStudy .studyNote:empty{display:none}
 #customStudy form button{margin-top:8px}
 .formFold .strip button[data-speak]{min-width:44px}
+
+html:root,html:root[data-theme=light]{
+ --navy:#25344B;--ivory:#F8F2E6;--vermilion:#B73E45;--blue:#DCE4F0;--sand:#D4C9B3;--paper:#E9DFCD;--rose:#EAD9D6;--leaf:#E3E7D9;
+ --bg:#f8f2e6;--ink:#1d2c43;--panel:#fffdf8;--line:#dfd6c8;--muted:#625e5b;--soft:#eee7d9;--accent:#25344b;--accent-dark:#17263e;--red:#b73e45;--redsoft:#f8e6e2;--sidebar:#25344b;--success:#38684d;--shadow:0 3px 8px #4b372009;--radius:17px;--grid:#25344b20;--hot:#b73e45;color-scheme:light}
+html:root[data-theme=dark],html[data-theme=dark] body.dark-mode{
+ --bg:#131e30;--panel:#202f46;--ink:#fff6e7;--line:#43536b;--soft:#33435c;--muted:#c2cada;--red:#ff9c98;--hot:#ffaaa4;--redsoft:#54303d;--accent:#dce4f0;--accent-dark:#fff7eb;--grid:#fff3dc25;--success:#abe2bf;--sidebar:#19283f;color-scheme:dark}
+html body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em}
+html body [lang=ja],html .jp{font-family:"Noto Sans JP",Pretendard,sans-serif;word-break:normal}
+body .shell{grid-template-columns:236px minmax(0,1fr)}
+body .shell>main{min-width:0}
+body .sidebar{display:flex;position:sticky;top:0;transform:none;visibility:visible;width:auto;height:100dvh;padding:30px 17px 0;background:linear-gradient(160deg,#1d2e46,#283e59);gap:34px;z-index:10}
+body .sidebar>:not(.nLogo,.nNav,.nBottom),body .topbar :is(#menuBtn,.desktop15,.date),body .mobileHaru>:not([data-n]),body .betaLine,body.atHome #mainContent,body.atHome .course9,body.atHome .crumb,#noteHome[hidden]{display:none!important}
+.nLogo,.nNav button,.nSection button,.nCards button,.nActions button,.nLinks button{border:0;color:inherit;background:none;display:flex;align-items:center;gap:10px;text-align:left;padding:0}
+.nLogo{font-size:21px;color:var(--ink);letter-spacing:-.055em;white-space:nowrap}
+.nLogo b{font-weight:810}
+.nLogo span{color:var(--hot)}
+.sidebar .nLogo{color:#fff9ee}
+.sidebar .nLogo span{color:#ffaaa2}
+.ni{width:23px;height:23px;flex:none}
+.nNav{display:grid;gap:7px}
+.nNav button{padding:16px 19px;gap:18px;border-radius:13px;color:var(--ivory);font-size:17px;font-weight:600}
+.nNav button:hover,.nNav button[aria-current=page]{background:#ffffff20;box-shadow:inset 0 0 0 1px #ffffff19}
+.nBottom{margin:auto -17px 0;padding:0 30px 162px;background:url('./assets/pagoda.svg') bottom center/100% auto no-repeat;color:#c1cedf;font-size:14px;line-height:1.7}
+body .topbar{display:flex;position:relative;justify-content:space-between;padding:18px clamp(18px,4vw,66px);background:transparent;border:none;min-height:74px;height:auto;gap:10px}
+body .topbar .nLogo{display:none}
+body .topbar .top-actions{display:flex;gap:8px;margin-left:auto}
+body .btn,body .icon-button,body button.audio{border-radius:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);min-height:44px}
+body .btn:hover,body .icon-button:hover,body button.audio:hover{background:var(--soft)}
+body .btn.primary,body .btn.primary:hover,body .btn.active,#tabs9 .primary,body button[data-v].primary{background:#293e59;color:#fff9ef;border-color:#526780}
+body #settingsBtn{display:grid;place-items:center;width:44px}
+body .content,body footer,#noteHome{max-width:1180px;margin-inline:auto;width:100%;padding-inline:clamp(20px,4vw,66px)}
+#noteHome{max-width:1130px;padding-block:5px 64px}
+#noteHome h1{font-size:clamp(28px,2.55vw,38px);line-height:1.2;letter-spacing:-.05em;font-weight:820;margin:0 0 9px}
+#noteHome h1 span{font-size:.82em}
+#noteHome h2{font-size:23px;letter-spacing:-.04em;font-weight:780;margin:34px 0 14px}
+.nHello{position:relative;padding:0 0 26px}
+.nHello:after{content:"";position:absolute;right:0;bottom:-6px;width:32%;height:100%;background:url('./assets/bloom.svg') no-repeat right bottom/contain;pointer-events:none}
+.nHello p{margin:0;font-size:17px;color:var(--muted)}
+.nGoal,.nActions,.nCards,.nLinks,.nStats{display:grid;gap:16px}
+.nGoal{grid-template-columns:minmax(0,1fr) minmax(148px,21%) minmax(148px,21%)}
+.nGoal section,.nGoal aside,.nActions button,.nCards button,.nLinks button,.nStats>div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 1px #523d1a06,0 6px 12px #493b2d04}
+.nGoal section{padding:24px 26px;background:linear-gradient(120deg,#1e3049,#304964);color:#fff9ef;border-color:#31425a}
+.nGoal section>div:first-child,.nSection,.nCards span,.nStats li,.nStats p,.themeRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nGoal b{font-size:18px}
+.nGoal strong{font-size:24px;line-height:1.25;font-weight:800}
+.nGoal small{font-size:14px;font-weight:550;color:#ecedf0;margin-left:4px;white-space:nowrap}
+.nTrack{background:#ffffff4a;border-radius:15px;overflow:hidden;height:13px;margin-top:19px;box-shadow:inset 0 1px 3px #0002}
+.nTrack i{display:block;height:100%;background:var(--ivory);border-radius:15px}
+.nGoal aside{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:650}
+.nGoal aside strong{display:block;font-size:28px}
+.nGoal aside:first-of-type strong{color:var(--hot)}
+.nGoal aside svg{width:32px;height:38px}
+.nSection{margin:34px 0 14px}
+#noteHome .nSection h2{margin:0}
+.nSection button{font-size:15px;font-weight:650;gap:3px;min-height:40px;color:var(--hot)}
+.nSection svg,.nCards .ni,.nLinks .ni{width:18px}
+.nCards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nCards button{display:block;background:var(--paper);padding:15px 22px 19px;border-color:#25344b16;color:#17283f}
+.nCards button:nth-child(2){background:var(--blue)}
+.nCards button:nth-child(3){background:var(--rose)}
+.nCards button:nth-child(4){background:var(--leaf)}
+.nCards button:hover,.nActions button:hover,.nLinks button:hover{transform:translateY(-2px);box-shadow:0 5px 13px #25344b15}
+.nCards strong{display:block;font-size:clamp(40px,4vw,58px);font-weight:680;line-height:1.4;margin-bottom:9px}
+.nCards span{font-weight:730;font-size:18px}
+.nActions{grid-template-columns:1fr 1fr 1.35fr}
+.nActions button{justify-content:center;min-height:84px;padding:14px;font-size:18px;font-weight:720}
+.nActions button:first-child,.nActions button:nth-child(2){background:var(--navy);color:#fff9ee;border-color:#ffffff25}
+.nActions button:nth-child(2){background:var(--vermilion)}
+.nActions small{display:block;font-size:14px;font-weight:530;color:var(--muted)}
+.nLinks{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.nLinks button{padding:20px;justify-content:space-between;font-weight:650}
+.nStats{grid-template-columns:1fr 1fr;margin-top:26px}
+.nStats>div{padding:22px}
+.nStats h3{margin:0 0 16px}
+.nStats ul{list-style:none;padding:0}
+.nStats li,.nStats p{font-size:15px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.nStats h3:not(:first-child){margin-top:24px}
+.nCal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.nCal span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.nCal .hit{background:#436b58;color:white}
+.nCal .now{outline:2px solid var(--hot);outline-offset:-2px}
+body footer{font-size:13px;line-height:1.8;color:var(--muted);padding-block:24px 104px;border-top:1px solid var(--line);background:none}
+body.atHome footer{margin-top:8vh}
+body dialog,body #settings,body .listen,body .face,body .panel,body .verb .face,body #wordDeck,body #wcard{background:var(--panel);color:var(--ink);border-color:var(--line)}
+body dialog::backdrop{background:#17283f70}
+body :is(input,select,textarea){background:var(--panel);color:var(--ink);border-color:var(--line)}
+.themeRow{padding:10px 0}
+.themeRow select{padding:8px;border-radius:10px}
+body .formFold>summary,body .course9 summary,body summary{cursor:pointer}
+body .course9 .tools{gap:8px}
+body .course9 .form9,body #deck .forms>div{background:var(--bg)}
+body .verb .face strong,body #stage9 h1,body #wcard h1{font-size:clamp(27px,3vw,42px);line-height:1.8}
+body .piece,body .exHead .jpText{color:var(--ink)}
+body #customStudy,body #settings{border-radius:20px}
+body #customStudy>.btn,body #customStudy .choices button{border-radius:12px}
+body #customStudy form>.primary{width:100%;margin-top:15px}
+body #customStudy label{font-weight:640}
+body .playing{background:#25344b;color:#fff}
+body .detail .kanji-art{background-color:var(--bg);color:var(--ink)}
+.nInk{padding-block:15px}
+.nInk summary{list-style:none;color:var(--hot);background:var(--redsoft);padding:12px 15px;border-radius:12px;font-weight:700;min-height:44px}
+.nInk summary:after{content:'＋';float:right}
+.nInk details[open]>summary:after{content:'−'}
+.nInk details{margin:10px 0}
+.nInk section{padding-top:10px;text-align:center}
+.nPaper{aspect-ratio:1;max-width:380px;border-radius:14px;border:1px solid var(--line);margin:12px auto;position:relative;background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:25% 25%;overflow:hidden}
+.nPaper>svg{position:absolute;inset:0;width:100%;height:100%}
+.nPaper>span:not([hidden]){display:grid;position:absolute;inset:0;place-items:center;font-size:80cqw;opacity:.12;line-height:1}
+.nPaper{container-type:inline-size}
+.nPaper span+svg{touch-action:none;cursor:crosshair;stroke:var(--hot);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.nNums{font:700 7px Pretendard,sans-serif;fill:var(--hot);paint-order:stroke;stroke:var(--panel);stroke-width:1.25}
+.inkTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding-top:12px}
+.inkTools label{font-size:14px}
+@media(max-width:1100px){
+body .shell{grid-template-columns:202px minmax(0,1fr)}
+body .sidebar{padding-inline:12px}
+.sidebar .nLogo{font-size:18px;gap:6px}
+.nGoal{grid-template-columns:1fr 1fr;gap:10px}
+.nGoal section{grid-column:1/-1}
+.nGoal aside{padding:10px}
+.nGoal aside strong{font-size:21px}
+.nCards button{padding:14px}
+.nCards span{font-size:16px}
+.nActions button{font-size:16px}
+}
+@media(max-width:900px){
+body .shell{display:block}
+body .shell>.sidebar{display:none}
+body .topbar{display:flex!important;padding:calc(8px + env(safe-area-inset-top)) 4% 8px;min-height:65px;gap:5px}
+body .topbar .nLogo{display:flex;font-size:19px;gap:6px}
+.topbar .nLogo img{width:37px;height:37px}
+body .topbar .crumb{display:none}
+body .mobileHaru{position:fixed;inset:auto 0 0;display:flex;z-index:18;border-top:1px solid var(--line);background:var(--panel);padding:5px env(safe-area-inset-right) calc(5px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+body .mobileHaru [data-n]{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:12px;height:54px;min-width:0;background:none;border:0;color:var(--muted);border-radius:12px}
+body .mobileHaru [aria-current=page]{color:var(--ink);font-weight:800;background:var(--soft)}
+body:has(.sheet-open) .mobileHaru{display:none}
+body .content,body footer,#noteHome{padding-inline:4%}
+body main{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+body{padding-bottom:0}
+.nStats{grid-template-columns:1fr}
+body .topbar .btn{font-size:14px;padding:7px}
+body .topbar .top-actions{gap:5px}
+body .topbar #sound{font-size:0;width:42px}
+body .topbar #sound:before{content:'♫';font-size:18px}
+}
+@media(max-width:680px){
+#noteHome{padding-block:18px 30px}
+#noteHome h1{font-size:24px;margin-bottom:6px}
+#noteHome h2{font-size:19px;margin:22px 0 11px}
+.nHello{padding-bottom:18px}
+.nHello p{font-size:14px;max-width:73%}
+.nHello:after{width:30%;bottom:14px}
+.nGoal,.nActions,.nCards,.nLinks{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nGoal section{padding:15px 16px}
+.nGoal b{font-size:15px}
+.nGoal strong{font-size:18px}
+.nGoal small{font-size:12px}
+.nTrack{margin-top:12px;height:10px}
+.nGoal aside{gap:10px;font-size:13px}
+.nGoal aside svg{width:24px;height:29px}
+.nGoal aside strong{font-size:18px}
+.nSection{margin:19px 0 10px}
+.nSection button{font-size:14px}
+.nCards button{padding:12px 14px;border-radius:14px}
+.nCards strong{font-size:32px;margin-bottom:3px}
+.nActions button{min-height:60px;font-size:16px;padding:10px 6px;gap:7px}
+.nActions button:last-child{grid-column:1/-1;padding:12px 16px;justify-content:flex-start}
+.nActions button:last-child svg:last-child{margin-left:auto}
+.nActions small{font-size:13px}
+.nLinks button{padding:13px;font-size:15px}
+.nStats>div{padding:16px}
+body .topbar .nLogo{font-size:17px}
+body.atHome footer{margin-top:5vh}
+}
+@media(max-width:359px){
+.nGoal small{display:block;text-align:right}
+body .topbar .nLogo{font-size:15px}
+body .topbar .nLogo img{width:32px;height:32px}
+body .topbar .btn{font-size:13px;padding:5px}
+body .topbar #sound{width:34px}
+.nCards span{font-size:14px}
+.nActions button{font-size:14px}
+}
+@media(max-width:299px){.nCards,.nActions,.nLinks{grid-template-columns:1fr}}
+
+
+.nJump{display:flex;gap:8px;margin:4px 0 12px}
+.nJump button{flex:1;min-height:44px;font-weight:700;border:1px solid var(--hot);border-radius:12px;background:var(--redsoft);color:var(--hot)}
+.nJump button+button{background:var(--vermilion);color:white;border-color:var(--vermilion)}
+.nInk details{scroll-margin:76px}
+body footer{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:flex-start}
+body footer details[open]{flex-basis:100%}
+body footer summary{padding:9px 0}
+body.focus15 .shell .topbar,body.focus15 .shell footer{display:none!important}
+body.focus15 .shell{grid-template-columns:minmax(0,1fr)}
+@media(min-width:901px){body.focus15 .shell>.sidebar{display:flex}body.focus15 .shell{grid-template-columns:202px minmax(0,1fr)}}
+@media(max-width:680px){
+ #noteHome{padding-top:12px}
+ #noteHome h2{margin-top:17px}
+ .nHello{padding-bottom:14px}
+ .nGoal section{padding-block:13px}
+ .nSection{margin:12px 0 7px}
+ .nActions button:last-child{padding-block:9px}
+ .nCards button{padding-block:9px}
+ .nHello p{max-width:76%}
+ .nHello:after{width:26%}
+ body .topbar #sound,body #settingsBtn,body .topbar #rubyBtn{min-width:44px;min-height:44px}
+ .nSection button{min-height:44px}
+ .nLogo{min-height:44px}
+}
+@media(max-width:359px){
+ .nHello p{font-size:13px}
+ .nGoal section{padding:12px}
+ .nGoal small{display:inline}
+ .nGoal b{font-size:14px}
+ .nGoal strong{font-size:16px}
+ .nGoal small{font-size:11px}
+}

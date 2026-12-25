@@ -1,4 +1,64 @@
 'use strict';
+;(function(){
+let source
+async function entries(){
+ if(!source)source=(async()=>{
+  const res=await fetch('./assets/strokes.bin',{credentials:'omit',redirect:'error'})
+  if(!res.ok)throw Error()
+  const data=await res.arrayBuffer(),sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('')
+  if(sum!=='aef24ce6c5becf34c68629ab56358a0f42da58bb754fadca95894bdfb15315e2')throw Error()
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ })().catch(e=>{source=null;throw e})
+ return source
+}
+function tools(d,c){
+ const box=document.createElement('div')
+ box.className='nInk'
+ box.innerHTML='<details><summary>획순 보기</summary><section role="status">자료 확인 중</section></details><details><summary>쓰기 연습</summary><div class="inkTools"><label><input type="checkbox" checked> 한자 가이드</label><button type="button" class="btn" disabled>되돌리기</button><button type="button" class="btn" disabled>전체 지우기</button></div><div class="nPaper"><span lang="ja"></span><svg viewBox="0 0 300 300" aria-label="한자 쓰기 연습장"></svg></div></details>'
+ d.querySelector('.detail-main').append(box)
+ const [order,write]=box.querySelectorAll('details')
+ const jump=document.createElement('div')
+ jump.className='nJump'
+ jump.innerHTML='<button type="button">획순 보기</button><button type="button">쓰기 연습</button>'
+ jump.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  const detail=i?write:order
+  detail.open=true
+  requestAnimationFrame(()=>detail.scrollIntoView({block:'start',behavior:'instant'}))
+ })
+ d.querySelector('.detail-hero').after(jump)
+ order.ontoggle=async()=>{
+  if(!order.open||order.querySelector('svg'))return
+  const body=order.querySelector('section')
+  try{
+   const rows=(await entries())[c.k]
+   if(!rows){body.textContent='이 한자의 획순 자료는 지원하지 않습니다.';return}
+   const paths=rows.map(([p])=>'<path d="'+p+'"/>').join('')
+   const nums=rows.map(([,n,x,y])=>'<text x="'+x+'" y="'+y+'">'+n+'</text>').join('')
+   body.innerHTML='<b>총 '+rows.length+'획</b>'+(rows.length!==+c.strokes?' · 기존 사전 '+Number(c.strokes)+'획과 차이 있음':'')+'<div class="nPaper"><svg viewBox="-3 -3 115 115" role="img" aria-label="획순"><g stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none">'+paths+'</g><g class="nNums">'+nums+'</g></svg></div><small>KanjiVG · © Ulrich Apel · CC BY-SA 3.0</small>'
+  }catch{body.textContent='획순 자료를 열지 못했습니다. 연결 후 다시 펼쳐 주세요.'}
+ }
+ const pad=write.querySelector('svg'),guide=write.querySelector('span'),[undo,clear]=write.querySelectorAll('button')
+ guide.textContent=c.k
+ write.querySelector('input').onchange=e=>guide.hidden=!e.target.checked
+ let pen=null,line
+ const sync=()=>undo.disabled=clear.disabled=!pad.childElementCount
+ const point=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height].map(x=>x.toFixed(1)).join(' ')}
+ pad.onpointerdown=e=>{
+  if(pen!==null||e.button!==0)return
+  e.preventDefault();pen=e.pointerId;pad.setPointerCapture(pen)
+  line=document.createElementNS('http://www.w3.org/2000/svg','path')
+  line.setAttribute('d','M'+point(e)+'l.01 .01');pad.append(line);sync()
+ }
+ pad.onpointermove=e=>{if(e.pointerId===pen)line.setAttribute('d',line.getAttribute('d')+'L'+point(e))}
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pen)pen=null}
+ pad.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})
+ undo.onclick=()=>{pad.lastElementChild?.remove();sync()}
+ clear.onclick=()=>{pad.replaceChildren();sync()}
+}
+window.nInk=tools
+})()
+;
+'use strict';
 const DATA=window.KANJI, LEVELS=['N5','N4','N3','N2','N1','추가'], names={N5:'입문',N4:'초급',N3:'중급',N2:'중상급',N1:'고급',추가:'표 밖 한자'}, colors={N5:'#478c79',N4:'#527db6',N3:'#8973b7',N2:'#c18047',N1:'#b56271',추가:'#71828c'};
 const map=new Map(DATA.map(k=>[k.k,k])), $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), dateKey=()=>new Date().toLocaleDateString('sv-SE');
 const defaultState=()=>({favorites:[],mastered:[],wrong:{},seen:{},days:{},goal:20,dark:false,quizTotal:0,quizCorrect:0,lastLevel:'N5'});
@@ -47,7 +107,7 @@ d.querySelectorAll('.readline').forEach(row=>{
  all.setAttribute('aria-label',all.getAttribute('aria-label')+' · 전체')
  if(group.childElementCount)row.after(group)
 })
-d.classList.toggle('sheet-open',sheet);$('#overlay')?.classList.toggle('show',sheet&&matchMedia('(max-width:650px)').matches);}
+window.nInk(d,x);d.classList.toggle('sheet-open',sheet);$('#overlay')?.classList.toggle('show',sheet&&matchMedia('(max-width:650px)').matches);}
 function resetFilters(){q='';filter='all';theme='all';sort='theme';selected=null;sheet=false;}
 function chooseLevel(l){HaruSound.stop();level=l;S.lastLevel=l;V='browse';resetFilters();save();render();closeMenu();}
 function closeMenu(){$('.sidebar').classList.remove('open');}
