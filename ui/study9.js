@@ -37,8 +37,8 @@ let card=Course9.find(x=>id(x)===mem.last)||Course9[0],mode='학습',pool=[],n=0
 const btn=(k,l)=>'<button class="btn" data-c9="'+k+'">'+l+'</button>'
 const select=(k,arr,val)=>'<select aria-label="'+k+'" id="'+k+'">'+arr.map(x=>'<option '+(x===val?'selected':'')+'>'+x+'</option>').join('')+'</select>'
 const q=k=>panel.querySelector('#'+k)
-panel.innerHTML='<div class="strip"><strong>일본어 표현 연습</strong>'+btn('listen','♪ 듣기 설정')+btn('exit','닫기')+'</div><h2 id="summary"></h2><small>급수는 학습용 분류입니다 · 피치 미확인 항목은 추정하지 않아요</small><details open class="filters15"><summary>과목 · 급수 · 검색</summary><div class="tools">'+select('과목',kinds,card.kind)+select('급수',['전체','N5','N4','N3','N2','N1'],'전체')+'<input id="search9" type="search" placeholder="표현 · 읽기 · 뜻 검색"></div></details><div id="tabs9" class="tools">'+types.map(x=>btn(x,x)).join('')+'</div><div id="stage9"></div><div class="tools">'+btn('prev','← 이전')+btn('random','무작위')+btn('next','다음 →')+'</div>'
-const head=(w,r)=>w===r?w:Lesson.word(w,r)
+panel.innerHTML='<div class="strip"><strong>일본어 표현 연습</strong>'+btn('listen','♪ 듣기 설정')+btn('exit','닫기')+'</div><h2 id="summary"></h2><small>급수는 학습용 분류입니다</small><details open class="filters15"><summary>과목 · 급수 · 검색</summary><div class="tools">'+select('과목',kinds,card.kind)+select('급수',['전체','N5','N4','N3','N2','N1'],'전체')+'<input id="search9" type="search" placeholder="표현 · 읽기 · 뜻 검색"></div></details><div id="tabs9" class="tools">'+types.map(x=>btn(x,x)).join('')+'</div><div id="stage9"></div><div class="tools">'+btn('prev','← 이전')+btn('random','무작위')+btn('next','다음 →')+'</div>'
+const head=(w,r)=>Lesson.word(w,r)
 const play=(w,r,t)=>'<button class="btn" aria-label="'+esc(t==='form'?'활용형 '+w+' 듣기':t==='word'?'표현 '+w+' 듣기':'예문 듣기')+'" data-speak="'+w+'" data-read="'+r+'" data-type="'+t+'">♪</button>'
 const date11=(n=0)=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')}
 function schedule(c,ok){
@@ -61,7 +61,7 @@ function draw(){
  let c=card,s=mem[id(c)]||{},jp=c.ex[0][0],ko=c.ex[0][1],h='<small>'+(c.l?'N'+c.l:'실전')+'　·　'+(n+1)+' / '+pool.length+'</small>'
  const examples=()=>c.ex.map(([j,k])=>Lesson.sentence(j,k).replace('data-type="sentence"',c.kind==='회화'?'data-type="talk"':'data-type="sentence"')).join('')
  if(['학습','저장'].includes(mode)||(c.kind==='회화'&&mode!=='작문')){
- h+='<div class="strip"><h1 lang="ja">'+(c.r?head(c.w,c.r):c.w)+'</h1>'+(c.r?play(c.w,c.r,'word')+HaruSound.pitch(c.w,c.r):'')+btn('star',s.star?'★ 저장됨':'☆ 저장')+btn('done',s.done?'학습 완료 ✓':'학습 완료')+'</div><h3 class="koText">'+c.m+'</h3><b>'+c.rule+'</b><p>'+c.hint+'</p>'
+ h+='<div class="strip"><h1 lang="ja">'+(c.r?head(c.w,c.r):Studies[c.w]?Lesson.phrase(c.w):esc(c.w))+'</h1>'+(c.r?play(c.w,c.r,'word')+Lesson.reading(c.w,c.r):'')+btn('star',s.star?'★ 저장됨':'☆ 저장')+btn('done',s.done?'학습 완료 ✓':'학습 완료')+'</div><h3 class="koText">'+c.m+'</h3><b>'+c.rule+'</b><p>'+c.hint+'</p>'
  if(c.forms)h+='<p>반대·대조 표현　'+c.op+'　·　관련 표현　'+c.syn+'</p>'+Lesson.report(c.w,c.kind,c.r)
  if(c.kind==='조사'){
  for(const [z,m] of notes13)if((typeof z==='string'?[...z]:z).includes(c.w))h+='<p>'+m+'</p>'
@@ -115,6 +115,7 @@ function draw(){
  return
  }
  stage.innerHTML=h
+ if(stage.querySelector('.grid9'))Lesson.compact(stage.querySelector('.grid9'),[0,1,2,4,8,9],c)
  if(c.kind==='문법'&&mode==='학습')order13(stage,c)
  if(q('draft')){q('draft').value=s.draft||'';q('draft').oninput=e=>{mem[id(c)]={...mem[id(c)],draft:e.target.value};save()}}
 }

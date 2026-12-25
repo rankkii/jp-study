@@ -44,16 +44,24 @@ function tools(d,c){
  const sync=()=>undo.disabled=clear.disabled=!pad.childElementCount
  const point=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height].map(x=>x.toFixed(1)).join(' ')}
  pad.onpointerdown=e=>{
-  if(pen!==null||e.button!==0)return
+  if(!e.isPrimary||pen!==null||e.button!==0)return
   e.preventDefault();pen=e.pointerId;pad.setPointerCapture(pen)
   line=document.createElementNS('http://www.w3.org/2000/svg','path')
-  line.setAttribute('d','M'+point(e)+'l.01 .01');pad.append(line);sync()
+  line.setAttribute('d','M'+point(e)+'l.01 .01');path=line.getAttribute('d');pad.append(line);sync()
  }
- pad.onpointermove=e=>{if(e.pointerId===pen)line.setAttribute('d',line.getAttribute('d')+'L'+point(e))}
- pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pen)pen=null}
+ let path=''
+ pad.onpointermove=e=>{
+  if(e.pointerId!==pen)return
+  const points=e.getCoalescedEvents?.()
+  path+=Array.from(points?.length?points:[e],p=>'L'+point(p)).join('')
+  line.setAttribute('d',path)
+ }
+ pad.onpointerup=e=>{if(e.pointerId===pen){pad.onpointermove(e);pen=null}}
+ pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pen){pen=null;line.remove();sync()}}
+
  pad.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})
- undo.onclick=()=>{pad.lastElementChild?.remove();sync()}
- clear.onclick=()=>{pad.replaceChildren();sync()}
+ undo.onclick=()=>{if(pen===null){pad.lastElementChild?.remove();sync()}}
+ clear.onclick=()=>{if(pen===null){pad.replaceChildren();sync()}}
 }
 window.nInk=tools
 })()

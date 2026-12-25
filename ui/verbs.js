@@ -25,7 +25,7 @@ try{st.wrong=JSON.parse(HaruPlatform.records.getItem(key)||'{}').wrong||st.wrong
   const title=document.createElement('summary')
   title.textContent=grid.previousElementSibling.textContent
   grid.previousElementSibling.replaceWith(fold)
-  fold.append(title,grid)
+  fold.append(title,grid);Lesson.compact(grid,[0,1,2,3,4,9],null,inflect(v),say)
  }
 }
 function change(k,value){

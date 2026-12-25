@@ -294,3 +294,97 @@ body.focus15 .shell{grid-template-columns:minmax(0,1fr)}
  .nGoal strong{font-size:16px}
  .nGoal small{font-size:11px}
 }
+
+/* Keep the original conjugation nodes, labels and speaker controls. */
+.formFold{container-type:inline-size}
+#deck .formFold .forms,.formFold .grid9{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-width:305px){#deck .formFold .forms,.formFold .grid9{grid-template-columns:minmax(0,1fr)}}
+body #deck .formFold .forms>div,body .formFold .grid9 .form9{display:block;min-width:0;padding:10px;border-radius:13px;line-height:1.45;overflow-wrap:anywhere}
+body .formFold .strip{margin:0;gap:4px;line-height:1.35}
+body .formFold :is(.form9,.forms>div)>button[data-speak]{float:right;display:grid;place-items:center;padding:0;margin:-6px -6px 0 2px;width:44px;height:44px;color:var(--ink);background:var(--panel)}
+body .formFold :is(.form9,.forms>div)>small{color:var(--muted);display:block;line-height:1.35;font-size:13px}
+body #deck .forms>div>strong,body .formFold .form9 strong{display:block;font-size:1.12rem;line-height:1.95;margin:2px 0;clear:both;max-width:100%}
+body .formFold .form9 .strip{clear:both}
+body .formFold :is(.forms,.grid9) :is(.full-ja,.seg-ja,.koText,p){font-size:14px;line-height:1.5;margin:2px 0}
+body .formFold :is(.forms,.grid9) .signal{display:block;margin:2px 0 0;padding:5px 0}
+body .formFold .pitch{margin:2px 0}
+.extraForms>summary{font-weight:700;padding:14px 4px;border-top:1px solid var(--line)}
+.extraForms>summary:after{content:'펼치기';float:right;color:var(--muted);font-size:14px}
+.extraForms[open]>summary:after{content:'접기'}
+html[data-theme=dark] .nCards button{background:#403c39;color:#fff3de;border-color:#60564b}
+html[data-theme=dark] .nCards button:nth-child(2){background:#2e415c;border-color:#495d77;color:#edf4ff}
+html[data-theme=dark] .nCards button:nth-child(3){background:#48343e;border-color:#77545e;color:#ffe8e7}
+html[data-theme=dark] .nCards button:nth-child(4){background:#2e403c;border-color:#496257;color:#e0f2dc}
+html[data-theme=dark] body .formFold :is(.forms>div,.form9) :is(p,small,.full-ja,.seg-ja,.signal){color:var(--muted)}
+.inkTools :is(label,button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.inkTools input{width:20px;height:20px;accent-color:var(--vermilion)}
+.nInk .nPaper span+svg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+.nInk .nPaper span{pointer-events:none}
+.nInk details:last-child[open]{padding-bottom:env(safe-area-inset-bottom)}
+body.testing131 .shell,body.testing131 .mobileHaru,body.testing131 .pauseHaru{display:none!important}
+body.testing131{padding:0;margin:0}
+body.testing131 main#customStudy{box-sizing:border-box;width:min(100%,840px);margin:auto;min-height:100dvh;max-height:none;overflow:visible;border:0;background:none;padding:calc(16px + env(safe-area-inset-top)) max(16px,4%) calc(34px + env(safe-area-inset-bottom));border-radius:0}
+.testBrand{display:inline-flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.04em;font-size:18px;min-height:44px}
+main#customStudy #p2title{margin:30px 0 16px;line-height:1.4;font-size:clamp(23px,4vw,32px);letter-spacing:-.045em;outline:none}
+main#customStudy progress{appearance:none;display:block;width:100%;height:9px;margin:14px 0 24px;border:none;border-radius:9px;background:var(--line);color:var(--hot);accent-color:var(--hot);overflow:hidden}
+main#customStudy progress::-webkit-progress-bar{background:var(--line)}
+main#customStudy progress::-webkit-progress-value{background:var(--hot);border-radius:9px}
+main#customStudy>form,main#customStudy .prompt,main#customStudy .studyNote:not(:empty){background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3.5vw,30px)}
+main#customStudy .choices{gap:16px;margin:0 0 20px}
+main#customStudy label{display:block;min-width:0}
+main#customStudy select,main#customStudy input{padding:12px;margin-top:7px;min-width:0;border-color:var(--line)}
+main#customStudy small{display:block;color:var(--muted);line-height:1.65}
+main#customStudy .prompt{font-size:clamp(24px,4vw,32px);line-height:1.65;font-weight:650;text-align:center;min-height:128px;display:grid;align-items:center;margin:16px 0}
+main#customStudy .answers{counter-reset:choice;gap:10px;margin-top:18px}
+main#customStudy .answers button{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:66px;line-height:1.5;font-size:19px;font-weight:550;text-align:left}
+main#customStudy .answers button:before{counter-increment:choice;content:counter(choice);flex:none;border-radius:50%;font:600 15px/30px Pretendard,sans-serif;width:30px;text-align:center;background:var(--soft)}
+main#customStudy .answers button:hover{border-color:var(--accent)}
+main#customStudy .answers button:hover:before{color:var(--panel);background:var(--accent)}
+main#customStudy .primary{width:100%;min-height:52px;font-size:17px;margin-top:14px}
+main#customStudy #respond input{font-size:20px}
+main#customStudy #hearStudy{min-width:124px;margin:4px auto;display:block}
+main#customStudy #hearStudy[hidden]{display:none!important}
+main#customStudy .studyNote strong{font-size:20px}
+@media(max-width:520px){main#customStudy .choices:not(.answers){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}main#customStudy select{padding:10px 5px}main#customStudy #p2title{margin-top:22px}}
+
+
+/* Local C slots still call pitch() in the installed package. */
+body .pitch,body .pnote,body .seg-ja{display:none!important}
+body .jpText ruby{ruby-align:center;ruby-position:over;white-space:nowrap;margin:0;padding:0 .035em}
+body .jpText ruby rt{letter-spacing:normal;text-align:center;line-height:1.15}
+body .jpText .piece{vertical-align:baseline;overflow:visible}
+body .read131{font:400 14px/1.5 Pretendard,sans-serif}
+body .read131 button{border:0;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px 8px;cursor:pointer}
+body:not(.no-ruby) .read131,body:not(.no-ruby) .kana:has(.read131){display:none!important}
+body .read131 span:not([hidden]),.kana131{font-family:'Noto Sans JP',sans-serif}
+body .formFold :is(.forms>div,.form9)>:is(b,small){font-size:14px;line-height:1.3;display:flex;min-height:32px;align-items:center;color:var(--ink)}
+body #deck .forms>div>strong,body .formFold .form9>strong{display:block;font-size:1.18rem;line-height:1.95;margin:4px 0 0;clear:both;overflow-wrap:anywhere}
+body .formFold :is(.forms>div,.form9)>.koText{display:block;font-weight:550;color:var(--ink);line-height:1.45}
+body .formFold details.formInfo{margin:3px 0 0;padding:0;border:0;background:transparent}
+body .formFold .formInfo summary{font:500 13px/32px Pretendard,sans-serif;cursor:pointer;padding:0;color:var(--muted)}
+body .formFold .formInfo summary:after{content:none}
+body .formFold .formInfo p{color:var(--ink);margin:5px 0;overflow-wrap:anywhere}
+html[data-theme=dark] body .jpText ruby rt{color:#f8c6b2}
+html[data-theme=dark] body .formFold .formInfo summary{color:#dce4f0}
+dialog.exit131{width:min(390px,90vw);padding:22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px}
+dialog.exit131::backdrop{background:#101c30a6}
+.exit131 h2{margin-top:0;font-size:21px}
+.exit131 form{display:flex;gap:8px;flex-wrap:wrap}
+.exit131 button{flex:1 0 auto;min-height:46px}
+main#customStudy .studyNote{overflow-wrap:anywhere}
+main#customStudy .studyNote dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:12px 0}
+.studyNote dt{color:var(--muted);font-size:14px}
+.studyNote dd{margin:0;font-weight:600}
+.studyNote .right131{color:#236746}
+.studyNote .wrong131{color:#ae303e}
+html[data-theme=dark] .studyNote .right131{color:#abe5c4}
+html[data-theme=dark] .studyNote .wrong131{color:#ffb7b5}
+
+#mainContent #deck .formFold .formInfo,body #stage9 .formFold .formInfo{margin:0;padding:0;border:none}
+#mainContent #deck .formFold .formInfo summary,body #stage9 .formFold .formInfo summary{min-height:36px;padding:0;line-height:36px}
+body #deck .formFold .forms>div,body .formFold .grid9 .form9{padding-bottom:3px}
+body #deck .formFold .forms>div>strong,body #stage9 .formFold .form9>strong{margin:0;line-height:1.8}
+body .formFold .formInfo[open]{padding-bottom:5px}
+body .formFold .formInfo[open] .signal{min-height:44px}
+body .read131 button{min-height:40px}
+body .word-card .kana:has(.read131){white-space:normal;overflow-wrap:anywhere}

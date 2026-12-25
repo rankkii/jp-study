@@ -66,7 +66,7 @@ function bank(a,level,filter){
     const forms=inflect(v)
     const candidates=forms.map((f,i)=>i).filter(i=>i&&safeRow(forms[i]))
     const i=filter===4?candidates.find(i=>err.some(x=>x.i===i)||Day.progress(tag(a,w+'|'+i))?.step===-1):filter===3||filter===2&&!known?candidates.find(i=>Day.progress(tag(a,w+'|'+i))):pick(candidates)
-    if(i){const f=forms[i];add(w+'|'+i,w+' → '+labels[i],f.slice(0,2),f[2]+' · '+f[3],[f[0],'form',f[1]],known,err.some(x=>x.i===i))}
+    if(i){const f=forms[i];add(w+'|'+i,w+' → '+labels[i],f.slice(0,2),f[2]+' · '+f[3],[f[0],'form',f[1]],known,err.some(x=>x.i===i),{meaning:f[2]})}
    }
   }
  }else if(a===1){
@@ -74,7 +74,7 @@ function bank(a,level,filter){
  }else if(a===2||a===10){
   for(const c of KANJI)if(matches(c.level)){
    const known=S.mastered.includes(c.k)||S.seen[c.k]
-   if(a===2)add(c.k,c.ko,[c.k],'음독 '+c.on+' · 훈독 '+c.kun,[c.on==='—'?c.kun:c.on,'word'],known,hasWrong(c.k))
+   if(a===2)add(c.k,c.ko,[c.k],'음독 '+c.on+' · 훈독 '+c.kun,[c.on==='—'?c.kun:c.on,'word'],known,hasWrong(c.k),{meaning:c.ko})
    else for(const {word,read:r,meaning} of c.words)add(word+'|'+r,word,[r],meaning,[word,'word',r])
   }
  }else for(const c of Course9){
@@ -85,28 +85,74 @@ function bank(a,level,filter){
    const b=c.blank
    if(!b||!b.prompt||!b.accept.length)continue
    const j=b.original
-   add(id,b.prompt+' · '+b.ko,[b.answer,...b.accept,b.reading],[j,b.note,c.rule,c.hint].filter(Boolean).join(' · '),[j,'sentence',Studies[j]?.[0]],done,wrong,{blank:b})
+   add(id,b.prompt+' · '+b.ko,[b.answer,...b.accept,b.reading],[j,b.note,c.rule,c.hint].filter(Boolean).join(' · '),[j,'sentence',Studies[j]?.[0]],done,wrong,{blank:b,meaning:b.ko||c.m})
   }
   if(a===6&&c.kind==='회화'){
-   const [j,k]=c.ex[0];add(id,k,[j,Studies[j]?.[0]],c.m+' · '+c.hint,[j,'talk',Studies[j]?.[0]],done,wrong)
+   const [j,k]=c.ex[0];add(id,k,[j,Studies[j]?.[0]],c.m+' · '+c.hint,[j,'talk',Studies[j]?.[0]],done,wrong,{meaning:k})
   }
  }
  return Array.from(new Map(out.map(x=>[x.id,x])).values())
 }
-const dlg=document.createElement('dialog')
+let dlg,origin,offset,playing=false,confirmExit
+function leaveTest(){
+ if(!dlg||dlg.tagName!=='MAIN')return
+ playing=false;confirmExit?.close()
+ HaruSound.stop();dlg.remove();dlg=null
+ document.body.classList.remove('testing131')
+ origin?.focus({preventScroll:true});window.scrollTo({top:offset,behavior:'instant'})
+}
+function askExit(){
+ if(confirmExit?.open)return
+ const box=confirmExit=document.createElement('dialog')
+ box.className='exit131';box.setAttribute('aria-labelledby','exitTitle131')
+ box.innerHTML='<h2 id="exitTitle131">테스트를 종료할까요?</h2><p>이미 채점한 답은 저장됩니다. 남은 문제는 이어 풀 수 없습니다.</p><form method="dialog"><button class="btn primary" autofocus value="stay">계속 풀기</button><button class="btn" value="end">테스트 종료</button></form>'
+ document.body.append(box)
+ box.onclose=()=>{box.remove();confirmExit=null
+  if(box.returnValue==='end'&&dlg?.tagName==='MAIN'){playing=false;history.back()}
+ }
+ box.showModal()
+}
+function requestExit(){if(playing)askExit();else history.back()}
+window.addEventListener('popstate',()=>{
+ if(dlg?.tagName!=='MAIN')return
+ if(!playing)return leaveTest()
+ history.pushState({study131:true},'')
+ askExit()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&dlg?.tagName==='MAIN'&&!confirmExit?.open&&!document.querySelector('dialog[open]')){e.preventDefault();requestExit()}
+})
+function openStudy(daily,b){
+ if(dlg?.isConnected)return
+ origin=b;offset=scrollY
+ dlg=document.createElement(daily?'dialog':'main')
 dlg.id='customStudy';dlg.setAttribute('aria-labelledby','p2title')
 document.body.append(dlg)
-dlg.onclose=()=>{HaruSound.stop();dlg.replaceChildren()}
+if(daily){
+  dlg.onclose=()=>{HaruSound.stop();dlg.remove();dlg=null}
+  config(true);dlg.showModal()
+ }else{
+  history.pushState({study131:true},'')
+  document.body.classList.add('testing131')
+  config(false)
+ }
+}
 const q=s=>dlg.querySelector(s)
 function page(title,body){
  dlg.innerHTML='<button data-close-study class="btn">닫기</button><h2 id="p2title">'+title+'</h2>'+body
- q('[data-close-study]').onclick=()=>dlg.close()
+ q('[data-close-study]').onclick=()=>dlg.tagName==='MAIN'?requestExit():dlg.close()
+ if(dlg.tagName==='MAIN'){
+  dlg.insertAdjacentHTML('afterbegin','<div class="testBrand"><img src="./assets/book.svg" width="36" height="36" alt="">나랑 일본어랑</div>')
+  q('#p2title').tabIndex=-1;q('#p2title').focus({preventScroll:true})
+  window.scrollTo({top:0,behavior:'instant'})
+ }
  dlg.scrollTop=0
 }
 function select(name,title,items){
  return '<label>'+title+'<select name="'+name+'">'+items.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></label>'
 }
 function config(daily){
+ playing=false
  const prefs=read('haru-mix-goals'),levels=['전체','N5','N4','N3','N2','N1']
  const amounts=areas.map((t,i)=>'<label>'+t+'<input type="number" name="n'+i+'" min="0" max="30" required value="'+(Number.isInteger(prefs[i])?prefs[i]:i<3?5:0)+'"></label>').join('')
  const controls=daily?amounts:select('area','영역',fields)+select('type','답안',['객관식','직접 입력'])+'<label>문제 수<input type="number" name="count" min="1" max="100" value="10" required></label>'
@@ -132,6 +178,7 @@ function run(list,pool,daily,typed,listening){
  let n=0,correct=0,ungraded=0
  function draw(){
   HaruSound.stop()
+  playing=!daily&&n<list.length
   if(n===list.length){
    page('학습 결과','<p>'+n+'문항 · '+(daily?'기억함 ':'정답 ')+correct+' · 다시 학습 '+(n-correct-ungraded)+' · 미채점 '+ungraded+'</p><button class="btn primary" id="againStudy">다시 설정</button>')
    q('#againStudy').onclick=()=>config(daily);return
@@ -153,6 +200,10 @@ function run(list,pool,daily,typed,listening){
   page(areas[x.a]+' · '+(n+1)+' / '+list.length,
    '<p class="prompt" lang="ja">'+esc(prompt)+'</p>'+(read&&!listening?'<p>히라가나 읽기</p>':'')+
    '<button class="btn" id="hearStudy" type="button">♪ 듣기</button><div id="respond">'+(daily?'<button class="btn primary">답 확인</button>':entry?'<form><input aria-label="정답" required autocomplete="off" placeholder="정답 직접 입력"><button class="btn primary">확인</button></form>':'<div class="choices answers">'+mix(opts).map(t=>'<button class="btn" lang="ja">'+esc(t)+'</button>').join('')+'</div>')+'</div><div class="studyNote" role="status"></div>')
+  if(!daily){
+   q('#p2title').insertAdjacentHTML('afterend','<progress aria-label="문제 진행률" max="'+list.length+'" value="'+(n+1)+'"></progress>')
+   q('#respond input')?.setAttribute('lang','ja')
+  }
   const hear=q('#hearStudy'),box=q('#respond'),note=q('.studyNote')
   hear.hidden=!listening;hear.onclick=play
   function grade(ok){Day.mark(x.id,ok);n++;draw()}
@@ -161,7 +212,18 @@ function run(list,pool,daily,typed,listening){
    box.replaceChildren()
    hear.hidden=!HaruSound.ready(sound[0],sound[2])
    if(!hear.hidden)hear.textContent=sound[1]==='sentence'?'♪ 예문 듣기':'♪ 발음 듣기'
-   note.innerHTML='<strong>'+(daily?'답':ok===null?'기준 답안 · 미채점':ok?'정답':'오답')+' · '+esc([...new Set(x.answers)].join(' / '))+'</strong><p>'+esc((listening?x.question+' · ':'')+x.why)+'</p>'
+const answers=esc([...new Set(x.answers)].join(' / '))
+   const why=x.why||'',meaning=x.meaning||why
+   const extra=why===meaning?'':why.startsWith(meaning+' · ')?why.slice(meaning.length+3):why
+   if(daily){
+    const [w,,r]=sound
+    note.innerHTML='<strong>'+(r&&w===answer?Lesson.word(w,r)+Lesson.reading(w,r):r&&w===x.question?Lesson.word(w,r)+Lesson.reading(w,r):answers)+'</strong><p>'+esc(why)+'</p>'
+   }else{
+    note.innerHTML='<strong class="'+(ok===null?'':ok?'right131':'wrong131')+'">'+(ok===null?'미채점':ok?'정답입니다':'오답입니다')+'</strong><dl>'+
+     (listening?'<dt>들은 표현</dt><dd lang="ja">'+esc(x.question)+'</dd>':'')+
+     '<dt>내 답</dt><dd lang="ja">'+esc(t)+'</dd><dt>'+(ok===null?'기준 답안':'정답')+'</dt><dd lang="ja">'+answers+'</dd>'+
+     '<dt>한국어 뜻</dt><dd>'+esc(meaning)+'</dd></dl>'+(extra?'<p>해설 · '+esc(extra)+'</p>':'')
+   }
    if(daily){
     note.insertAdjacentHTML('beforeend','<button class="btn">다시 학습</button> <button class="btn primary">기억함</button>')
     note.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>grade(i===1))
@@ -169,7 +231,7 @@ function run(list,pool,daily,typed,listening){
     if(ok===null)ungraded++
     else{Day.mark(x.id,ok);if(ok)correct++}
     note.insertAdjacentHTML('beforeend','<button class="btn primary">다음</button>')
-    note.querySelector('button').onclick=()=>{n++;draw()}
+    note.querySelector('button').textContent=n+1===list.length?'결과 보기':'다음 문제';note.querySelector('button').onclick=()=>{n++;draw()}
    }
   }
   if(daily)box.querySelector('button').onclick=()=>reveal('')
@@ -181,7 +243,7 @@ function run(list,pool,daily,typed,listening){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-practice]');if(!b)return
  if(document.querySelector('#home15').open)document.querySelector('#home15').close()
- config(b.dataset.practice==='daily');dlg.showModal()
+ openStudy(b.dataset.practice==='daily',b)
 })
 })()
 

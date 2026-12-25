@@ -22,7 +22,7 @@ box.querySelectorAll('[data-more]').forEach((b,i)=>b.onclick=()=>{
  if(!c){stage.textContent='현재 이 범위에서 더 학습할 항목이 없습니다';return}
  let k=key(c,i),f=i===2?c.forms[1+(used.length+new Date().getDate())%(c.forms.length-1)]:null
 /*local:23*/
- stage.innerHTML='<h2 lang="ja">'+(i===4?c.gap:c.w)+'</h2><p>'+(f?tags[c.forms.indexOf(f)]:i===4?c.ex[0][1]:'뜻과 쓰임을 떠올려 보세요')+'</p><details><summary>정답 보기</summary><h3>'+(f?f[0]+' · '+f[1]:i===4?c.blank.accept.join(' / ')+' '+c.blank.note:c.w+' '+(c.r||''))+'</h3>'+c.m+'<p>'+(c.rule||'')+'</p>'+(c.r?'<button class="btn" data-type="'+(f?'form':'word')+'" data-speak="'+(f?f[0]:c.w)+'" data-read="'+(f?f[1]:c.r)+'">듣기</button>':'')+(c.ex?Lesson.sentence(...c.ex[0]):'')+'<button class="btn" data-grade="1">기억함</button> <button class="btn" data-grade="0">다시 연습</button></details>'
+ stage.innerHTML='<h2 lang="ja">'+(i===4?c.gap:c.w)+'</h2><p>'+(f?tags[c.forms.indexOf(f)]:i===4?c.ex[0][1]:'뜻과 쓰임을 떠올려 보세요')+'</p><details><summary>정답 보기</summary><h3>'+(f?Lesson.word(f[0],f[1]):i===4?c.blank.accept.join(' / ')+' '+c.blank.note:Lesson.word(c.w,c.r))+'</h3>'+c.m+'<p>'+(c.rule||'')+'</p>'+(c.r?'<button class="btn" data-type="'+(f?'form':'word')+'" data-speak="'+(f?f[0]:c.w)+'" data-read="'+(f?f[1]:c.r)+'">듣기</button>':'')+(c.ex?Lesson.sentence(...c.ex[0]):'')+'<button class="btn" data-grade="1">기억함</button> <button class="btn" data-grade="0">다시 연습</button></details>'
  stage.querySelectorAll('[data-grade]').forEach(btn=>btn.onclick=()=>{
  let ok=btn.dataset.grade==='1',old=hist[k],step=HaruCore.review(old?.step,ok).step
  if(!ok||!old||due(k))hist[k]={step,last:date(),next:date(HaruCore.review(old?.step,ok).days)}

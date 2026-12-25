@@ -32,8 +32,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const box=d.querySelector('.sampleList');box.replaceChildren();seq=[]
  for(let x of samples.filter(x=>x.cat===sel.value)){
  let row=document.createElement('button'),jp=document.createElement('strong'),ko=document.createElement('small')
- jp.textContent='▶　'+(x.cat==='한자'?x.tag:x.w);jp.lang='ja'
- ko.textContent=x.r+'　·　'+x.m
+ jp.innerHTML='▶　'+(x.cat==='한자'?esc(x.tag):Lesson.word(x.w,x.r));jp.lang='ja'
+ ko.textContent=(x.cat==='한자'?x.r+'　·　':'')+x.m
  row.append(jp,ko)
  let item=[x.w,x.cat==='회화'?'talk':x.cat==='문법'?'sentence':x.cat==='동사 활용'?'form':'word',x.r]
  seq.push(item);row.onclick=()=>HaruSound.play([item]);box.append(row)
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  i=(i+list.length)%list.length
  active=list[i];let {word:w,read:r,meaning:m,ex}=active;db.current=w;persist()
  const st=db.marks[w]||{}
- card.innerHTML='<small>'+active.level+' · '+(i+1)+' / '+list.length+'</small><h1 lang="ja">'+Lesson.word(w,r)+'</h1><div>'+r+'</div>'+HaruSound.pitch(w,r)+'<div class="strip"><button class="btn primary" id="wplay">▶ '+(HaruSound.ready(w,r)?'단어 듣기':'음성 준비 중')+'</button><button class="btn" id="wstar">'+(st.star?'★ 저장됨':'☆ 저장')+'</button><button class="btn" id="wshow">뜻 확인</button></div><div id="wanswer" hidden><h3>'+esc(m)+'</h3>'+Lesson.report(w,'단어',r)+ex.slice(0,2).map(([j,,ko])=>Lesson.sentence(j,ko)).join('')+'</div><div class="strip"><button class="btn" id="wprev">← 이전</button><button class="btn" id="wag">다시 보기</button><button class="btn" id="wok">'+(st.done?'복습 완료':'암기 완료')+'</button><button class="btn" id="wnext">다음 →</button></div>'
+ card.innerHTML='<small>'+active.level+' · '+(i+1)+' / '+list.length+'</small><h1 lang="ja">'+Lesson.word(w,r)+'</h1>'+Lesson.reading(w,r)+'<div class="strip"><button class="btn primary" id="wplay">▶ '+(HaruSound.ready(w,r)?'단어 듣기':'음성 준비 중')+'</button><button class="btn" id="wstar">'+(st.star?'★ 저장됨':'☆ 저장')+'</button><button class="btn" id="wshow">뜻 확인</button></div><div id="wanswer" hidden><h3>'+esc(m)+'</h3>'+Lesson.report(w,'단어',r)+ex.slice(0,2).map(([j,,ko])=>Lesson.sentence(j,ko)).join('')+'</div><div class="strip"><button class="btn" id="wprev">← 이전</button><button class="btn" id="wag">다시 보기</button><button class="btn" id="wok">'+(st.done?'복습 완료':'암기 완료')+'</button><button class="btn" id="wnext">다음 →</button></div>'
  $w('#wplay').onclick=()=>HaruSound.play([[w,'word',r]])
  $w('#wshow').onclick=()=>{$w('#wanswer').hidden=!$w('#wanswer').hidden}
  $w('#wstar').onclick=()=>{st.star=!st.star;db.marks[w]=st;persist();draw(i)}
