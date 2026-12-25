@@ -1,0 +1,13 @@
+#mainContent[hidden],.course9[hidden]{display:none!important}
+.course9 .tools,.course9 .strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.course9 .strip>:first-child{margin-right:auto}
+.course9 :is(select,textarea,input){max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:12px;font-size:16px}
+.course9 textarea{width:100%}
+.course9 [lang=ja]{line-height:2.25}
+#stage9{background:var(--panel);padding:clamp(14px,3vw,30px);border-radius:20px;border:1px solid var(--line);overflow-wrap:anywhere}
+.form9{border-top:1px solid var(--line);padding:12px 0}
+.form9 strong{font-size:1.28rem}
+.course9{padding-bottom:120px;min-width:0}
+.mobileHaru button{min-width:0;flex:1}
+#tabs9 .active{background:#166455;color:white}
+.filters15>summary{cursor:pointer;font-weight:600;padding:10px 2px}.filters15:not([open]){margin-bottom:6px}

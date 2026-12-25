@@ -1,0 +1,23 @@
+.mobileHaru{display:none}
+#round input,.verb input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+#round input{width:100%;margin:12px auto}
+#upgrade{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:1000}
+@media(max-width:780px){
+.mobileHaru{position:fixed;display:flex;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);z-index:18}
+.mobileHaru button{height:44px;flex:1;border:none;border-radius:10px;color:var(--accent);font-weight:700;background:transparent}
+.mobileHaru button:active{background:var(--soft)}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+.jpText ruby{font-size:var(--jp,1em)}
+.jpText ruby rt{font-size:var(--rt,.53em)}
+#settings{max-height:88dvh;overflow-y:auto}
+#extras textarea{width:100%;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+#extras a,footer a{color:var(--accent)}
+#extras details, #mainContent .verb details{margin:12px 0}
+#extras summary,.verb summary{cursor:pointer;padding:10px 0}
+.pauseHaru{position:fixed;z-index:95;right:10px;bottom:calc(15px + env(safe-area-inset-bottom))}
+.pauseHaru[hidden]{display:none!important}
+@media(max-width:780px){body .playing{bottom:calc(76px + env(safe-area-inset-bottom));max-width:64vw;left:36%;overflow:hidden;text-overflow:ellipsis}.pauseHaru{bottom:calc(76px + env(safe-area-inset-bottom))}.verb .face{padding:20px 12px}#mainContent .verb strong{overflow-wrap:anywhere}.mobileHaru button{font-size:16px}button[data-device]{width:auto!important;max-width:100%;font-size:14px;padding:4px;white-space:normal}.pitch{max-width:100%;overflow:auto}body:has(.sheet-open) .mobileHaru{display:none}}
+
+#home15{width:min(94vw,520px);max-height:84dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px}#home15 section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#home15 .primary{grid-column:span 2}#home15 button,button.audio,button[data-speak]{min-height:44px;min-width:44px}#home15::backdrop{background:#12211f77}#home15 small{display:block;margin-top:14px}
+@media(max-width:780px){.desktop15,.focus15 header,.focus15 footer{display:none}.focus15 .content{padding-top:calc(env(safe-area-inset-top) + 10px)}}

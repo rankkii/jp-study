@@ -1,0 +1,22 @@
+.jpText,.word-card b:has(.jpText),.sentences .jpText{line-height:2.25!important;overflow:visible;word-break:normal;overflow-wrap:anywhere}
+.jpText ruby{ruby-position:over;-webkit-ruby-position:before;white-space:nowrap;margin-inline:.025em}
+.jpText rt{font-size:.53em;font-weight:500;color:var(--accent);line-height:1.2;text-align:center;letter-spacing:0}
+.jpText .piece{font:inherit;line-height:inherit;background:none;color:inherit;border:none;padding:0;margin:0;display:inline;overflow:visible;vertical-align:baseline}
+.jpText .piece:focus,.jpText .piece:hover{border-radius:4px;background:var(--soft)}
+.exHead{display:flex;align-items:flex-start;gap:6px;justify-content:space-between}
+.exHead .jpText{min-width:0;font-size:19px;font-weight:600;flex:1}
+.exHead>.audio{margin-top:6px}.exStudy{min-width:0;padding:14px 0;border-top:1px solid var(--line)}
+.verb .exStudy{margin:14px 0}.full-ja,.seg-ja,.exStudy .koText,.exinfo small{display:block;font-size:15px;line-height:1.7;font-weight:400;overflow-wrap:anywhere}
+.full-ja{color:var(--muted)}.seg-ja{color:var(--accent);letter-spacing:.02em}.exStudy .koText{margin:6px 0}
+.exinfo{padding:9px 12px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+.exinfo .koText,.exinfo .seg-ja,.exinfo .full-ja{display:inline}.exinfo small{color:var(--muted);font-size:14px}.exinfo .koText{padding-left:6px}
+.analyse{font-size:15px}.analyse summary{padding:8px 0;cursor:pointer;color:var(--accent)}.spaced{font-size:18px;line-height:1.8;margin:8px 0}
+.signal{font-size:14px;border:0;padding:8px 0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.no-ruby .jpText rt,.no-full .full-ja,.no-split .seg-ja,.no-korean .koText,body:not(.no-split) .plainRead{display:none!important}
+.optionsJa textarea,.optionsJa select{width:100%;font:inherit;font-size:16px;padding:10px;margin:6px 0;border-radius:9px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.optionsJa input{width:20px;height:20px;accent-color:var(--accent)}.optionsJa a{color:var(--accent)}
+.verb .forms strong{overflow-wrap:anywhere}.word-card>div{min-width:0}.word-card{min-width:0}.word-card .kana:has(.seg-ja){white-space:normal}.verb .face strong{line-height:1.4}
+#rubyBtn{font-size:14px;white-space:nowrap}.flash-answer p{height:auto}.flash-answer .signal{margin-left:6px}
+@media(max-width:650px){.top-actions{gap:4px!important}.top-actions .btn{padding:8px}.crumb{min-width:0}.crumb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.word-card{flex-wrap:wrap}.word-card b{font-size:19px}.examples:has(.jpText){grid-template-columns:1fr}.topbar .date{display:none}.exStudy{padding-bottom:12px}.verb .face strong{font-size:30px}.topbar{padding-inline:10px!important}}
+@media(max-width:370px){.crumb b{display:none}}
+.word-card small{display:block;line-height:1.65}.word-card .signal{display:block;padding:6px 0}.word-card .pnote{margin-top:4px}.word-card .pitch{margin-top:5px}.jpText ruby{padding-inline:.045em}.seg-ja{word-break:keep-all;line-break:strict}.word-card .koText{font-size:15px;color:var(--ink)}.verb .face .signal{margin-bottom:6px}.exStudy .seg-ja{white-space:normal}.exStudy button.piece{line-height:2.4}.flash-answer{overflow:visible}

@@ -96,7 +96,8 @@
   const slice=async(i,n)=>file.slice(i,i+n).arrayBuffer()
   if(file.size<16||file.size>650*1024*1024)throw Error()
   const header=await slice(0,12),decode=b=>new TextDecoder('utf-8',{fatal:true}).decode(b)
-  if(decode(header.slice(0,8))!=='HARUPKG1')throw Error()
+  const magic=decode(header.slice(0,8)),delta=magic==='HARUDLT1'
+  if(!delta&&magic!=='HARUPKG1')throw Error()
   const len=new DataView(header).getUint32(8)
   if(len>131072)throw Error()
   const {payload,sig}=JSON.parse(decode(await slice(12,len)))
@@ -105,7 +106,17 @@
   if(st&&(m.seq<st.highest||m.seq===st.highest&&st.highDigest!==await sha(utf(payload))))throw Error()
   if(!Number.isSafeInteger(m.seq)||m.parts.length!==569)throw Error()
   let pos=12+len
-  return {m,env,async next(n){
+  const base=delta&&st?.active?await verify(st.active):null
+  if(delta){
+   if(!base||base.id!==m.id||base.salt!==m.salt||decode(await slice(pos,64))!==await sha(utf(st.active.payload)))throw Error('base')
+   pos+=64
+  }
+  const reuse=n=>base&&base.parts[n]===m.parts[n]
+  return {m,env,reuse,async next(n){
+   if(reuse(n)){
+    if(n===m.parts.length-1&&pos!==file.size)throw Error()
+    return part(m,n)
+   }
    const size=new DataView(await slice(pos,4)).getUint32(0)
    if(size<29||size>32*1024*1024||pos+4+size>file.size)throw Error()
    const b=await slice(pos+4,size)
@@ -126,6 +137,7 @@
    if(closing)throw Error()
    const b=await source.next(n),hash=m.parts[n]
    if(b.byteLength!==app.packSizes[n]+28)throw Error()
+   if(source.reuse(n)){if(n%64===0)status('기존 음원 확인 중 · '+n+' / '+(m.parts.length-1));continue}
    const existing=await op('packs',s=>s.get(hash))
    if(!(existing instanceof ArrayBuffer)||await sha(existing)!==hash)await op('packs',s=>s.put(b,hash),true)
    if(n%8===0)status('이 기기에 저장 중 · '+n+' / '+(m.parts.length-1))
@@ -140,22 +152,83 @@
   await commit(st,{...st,active:st.previous,previous:st.active})
   location.reload()
  }
+  const layout={"app.js":{"slots":[22,32],"hash":"da21872309d0c8f14adac7150913aab9f7f4b628ec78d27202e12f2123a483d3"},"extras.js":{"slots":[],"hash":"e86918e0576d5222f630caca8614a4a521533b928fe2bb586d8fe3dcc183f7f5"},"shared15.js":{"slots":[],"hash":"cb98ffb0ea7f1be8e3343845e1cc138c323d02b61d825caabe1332d90bc4bf73"},"home15.js":{"slots":[],"hash":"99a254714e40d57eee51a226e1ed9bd5896603a40c87b4f305f84cd7f5fc46fe"},"beta-ui.js":{"slots":[1,55],"hash":"283edf719dcda9d32f14f267516af63886cf892eb19381d50c5fcd458ac03388"},"study9.js":{"slots":[1,2,3,4,5,6,7,33,67,73],"hash":"fd4c8ad2c755e3b783b9a04196268bff91a1922cd8f2538d76f110ab6f34669c"},"day.js":{"slots":[0,23],"hash":"e2dfd2491e6cbb2a9e08ba6248dab7f02bd3ab8dd2ccff55f53211ea5ed1d6c0"},"verbs.js":{"slots":[2,14,19,78],"hash":"e63f0ed851259e7fca6a6f7d8897cb2030337ed18833ad45a70cec28cbb1b21e"},"lesson.js":{"slots":[],"hash":"b64298da05cd2ffb4ff8299e56560c6d2152dd10350ee31cc4180f14a712c4d2"},"style.css":{"slots":[],"hash":"9540917bbc58455c2048347da4c60ba8d877b8d329a9bebcdb15bd0e6bb6fbbc"},"lesson.css":{"slots":[],"hash":"c5da87f457e7c0b1ef27a4fef7d790da2e8ba5b9c258acb433e9d9d917edd990"},"mobile.css":{"slots":[],"hash":"dd7ae7e64d1c6f9d98a1aa524ff7742b0bd9c681d4a7bd6c5db1c9cb0f8eb8b2"},"study9.css":{"slots":[],"hash":"99a439ceaa7cbbd06d3c341df181f4a19e68d64a7b5045bc753b432fa5bea6c7"},"learn.css":{"slots":[],"hash":"d0cd05856a702f1ee7082f98d89b13bba0de712702219ead2ab636a5baf835e6"},"beta.css":{"slots":[],"hash":"f289a6cae563b7fc5e62ae2b457ea414f8ea1d6401f6a6c1136eaaec2ac0227a"}}
+ let summary='기본 실행 화면',pending=false
+ const info=document.createElement('p')
+ info.setAttribute('role','status')
+ $('#gate').append(info)
+ function announce(){
+  info.textContent=summary+(pending?' · 업데이트 준비 완료. 모든 탭과 홈 화면 앱을 닫고 다시 열면 적용됩니다.':'')
+  if(pending&&$('#settings')&&!$('#releaseHint')){
+   const hint=document.createElement('div')
+   hint.id='releaseHint';hint.setAttribute('role','status')
+   hint.style.cssText='position:fixed;bottom:12%;left:5%;right:5%;background:#143e37;color:white;padding:12px;border-radius:12px;z-index:9999;text-align:center;pointer-events:none'
+   hint.textContent='업데이트 준비 완료 · 다음 실행 시 적용됩니다.'
+   document.body.append(hint);setTimeout(()=>hint.remove(),6500)
+  }
+ }
+ async function activeRelease(worker){
+  const {payload,sig}=await new Promise((ok,no)=>{
+   const c=new MessageChannel(),timer=setTimeout(()=>{c.port1.close();no(Error())},3500)
+   c.port1.onmessage=e=>{clearTimeout(timer);c.port1.close();ok(e.data)}
+   worker.postMessage('jp-release',[c.port2])
+  })
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,raw(sig),utf(payload)))throw Error()
+  const r=JSON.parse(payload)
+  if(r.kind!=='jp-ui-1')throw Error()
+  summary='앱 '+r.version+' · '+r.changes;announce()
+  return r
+ }
+ async function watch(){
+  const sw=navigator.serviceWorker
+  let reg=await sw.getRegistration(root)
+  if(!reg||reg.scope!==root.href||!reg.active)reg=await sw.register('./worker.js',{scope:'./',updateViaCache:'none'})
+  else reg.update().catch(()=>{})
+  const check=()=>{if(reg.waiting&&reg.active){pending=true;announce()}}
+  function follow(){reg.installing?.addEventListener('statechange',check);check()}
+  reg.addEventListener('updatefound',follow);follow()
+  await sw.ready;offline=true
+  return activeRelease(sw.controller||reg.active)
+ }
+ let ready
+ async function applyUI(app){
+  try{
+   const r=await Promise.race([ready,new Promise(ok=>setTimeout(()=>ok(null),8000))])
+   if(!r)throw Error()
+   const changes={}
+   await Promise.all(Object.entries(layout).map(async ([f,{slots,hash}])=>{
+    const lines=app.files[f].split('\n'),local=lines.slice()
+    for(const i of slots)lines[i]='/*local:'+i+'*/'
+    if(await sha(utf(lines.join('\n').replaceAll('\r\n','\n')))!==hash)throw Error()
+    const name='ui/'+f,b=await (await fetch(url(name),{cache:'no-store',redirect:'error',credentials:'omit'})).arrayBuffer()
+    if(await sha(b)!==r.files[name])throw Error()
+    let s=new TextDecoder().decode(b)
+    for(const i of slots){
+     const token='/*local:'+i+'*/'
+     if(s.split(token).length!==2)throw Error()
+     s=s.replace(token,()=>local[i])
+    }
+    changes[f]=s
+   }))
+   Object.assign(app.files,changes)
+   document.documentElement.dataset.ui=r.version
+  }catch{summary='패키지 기본 화면 · 업데이트 확인을 다시 시도하세요.'}
+ }
+
+
  async function boot(){
   const st=await state()
   if(st){
    current=st.active;manifest=await verify(current)
    $('#choose').open=false
-   $('#choose summary').textContent='패키지 교체 또는 복구'
+   $('#choose summary').textContent='변경분 불러오기 · 패키지 교체 또는 복구'
    $('#restore').hidden=!st.previous
   }
   $('#restore').onclick=()=>exclusive(restore).catch(()=>status('이전 저장본 확인 실패'))
   $('#file').onchange=()=>{status($('#file').files.length?'선택 완료 · 비밀번호를 입력하세요.':'파일 선택 취소')}
   $('#unlock').disabled=false
   status(st?'잠김 · 저장된 패키지가 있습니다.':'처음 한 번만 .haru 파일을 선택하세요.')
-  try{
-   await navigator.serviceWorker.register('./worker.js',{scope:'./',updateViaCache:'none'})
-   await navigator.serviceWorker.ready;offline=true
-  }catch{status('오프라인 실행 준비 실패 · 일반 브라우저에서 다시 여세요.')}
+  ready=watch().catch(()=>null)
  }
  $('#gate').onsubmit=async e=>{
   e.preventDefault()
@@ -178,13 +251,14 @@
   }catch(err){
    key=source=null
    if(!$('#unlock')){location.reload();return}
-   status(err.name==='QuotaExceededError'?'저장 공간이 부족합니다.':'잠금 해제 실패 · 비밀번호와 원본 패키지를 확인하세요.')
+   status(err.message==='base'?'현재 설치본과 맞는 변경분 파일을 선택하세요.':err.name==='QuotaExceededError'?'저장 공간이 부족합니다.':'잠금 해제 실패 · 비밀번호와 원본 패키지를 확인하세요.')
    $('#unlock').disabled=$('#file').disabled=false
   }finally{b.fill(0)}
  }
 
  async function mount(app){
   
+  await applyUI(app)
   const doc=new DOMParser().parseFromString(app.files[''],'text/html')
   const scripts=[...doc.querySelectorAll('script')].map(x=>x.getAttribute('src'))
   doc.querySelectorAll('script,link[rel=stylesheet]').forEach(e=>e.remove())
@@ -197,6 +271,8 @@
   panel.innerHTML='<summary>오프라인 학습 · 전체 저장</summary><p id="vaultStatus" role="status"></p><button class="btn" id="vaultLock">잠금 / 패키지 다시 선택</button>'
   $('footer').append(panel)
   $('#vaultLock').onclick=lock
+  $('#settings form').insertBefore(info,$('#settings .setting-actions'))
+  announce()
   const notices=document.createElement('details')
   notices.innerHTML='<summary>출처 및 라이선스</summary><p>JMdict · KANJIDIC © Electronic Dictionary Research and Development Group. 한국어 풀이·읽기 등 가공. <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a> · <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project">JMdict</a> · <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="data.js" download="data.js">가공한 한자·단어 자료 저장</a> · <a href="license.txt">kanjiapi.dev / kanji-data MIT</a> · <a href="unidic.txt">The UniDic Consortium BSD</a> · <a href="unicode.txt">Unicode V3</a></p><p><a href="https://huggingface.co/espnet/kan-bayashi_jsut_full_band_vits_prosody">ESPnet / kan-bayashi JSUT</a> · 0.90배 합성 및 AAC 변환 · <a href="https://creativecommons.org/licenses/by/4.0/">모델 CC BY 4.0</a></p>'
   notices.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
