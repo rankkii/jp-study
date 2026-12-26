@@ -1,8 +1,8 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'sha384-JWvpQT9wY0klYkvBLHv26mzxAwF8FJV5LBx22Cd9vBszqNOFP4WZmMh604NrtWh4' 'strict-dynamic'; style-src 'unsafe-inline'; font-src 'self'; worker-src 'self'; connect-src 'self'; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src blob: 'sha384-ET93y0cTKJ6X9Kx/SRGsbiPgVFuGYRTwpGmCNnGh3rUJ513+7XDbUHyG97EDqoZ5' 'strict-dynamic'; style-src 'unsafe-inline'; font-src 'self'; worker-src 'self'; connect-src 'self'; media-src blob:; img-src 'self' data: blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#F8F2E6"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="icon" href="./icon-32.png"><meta name="apple-mobile-web-app-title" content="일본어랑"><title>나랑 일본어랑</title><script src="./client.js" integrity="sha384-JWvpQT9wY0klYkvBLHv26mzxAwF8FJV5LBx22Cd9vBszqNOFP4WZmMh604NrtWh4" defer></script><style>
-#gate{max-width:390px;margin:10vh auto;padding:26px;font:16px/1.6 system-ui,sans-serif;color:#142d36;word-break:keep-all}
+<link rel="icon" href="./icon-32.png"><meta name="apple-mobile-web-app-title" content="일본어랑"><title>나랑 일본어랑</title><script src="./client.js" integrity="sha384-ET93y0cTKJ6X9Kx/SRGsbiPgVFuGYRTwpGmCNnGh3rUJ513+7XDbUHyG97EDqoZ5" defer></script><style>
+#gate[hidden]{display:none}#gate{max-width:390px;margin:10vh auto;padding:26px;font:16px/1.6 system-ui,sans-serif;color:#142d36;word-break:keep-all}
 #gate h1{font-size:30px;letter-spacing:-1px;margin:0 0 20px}
 #gate p,#gate output{font-size:14px;color:#51666b;display:block}
 #gate input,#gate button{display:block;box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #c8d5cf;border-radius:12px;margin:7px 0 15px;background:white}
@@ -11,7 +11,7 @@
 #gate button:disabled{opacity:.55}
 #gate details{margin:18px 0}#gate summary,#gate button{cursor:pointer}
 @font-face{font-family:Pretendard;src:url('./assets/pretendard.woff2') format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Noto Sans JP';src:url('./assets/noto.ttf') format('truetype');font-weight:100 900;font-display:swap}body:has(#gate){margin:0;padding:20px 12px;background:#f8f2e6;min-height:100dvh;box-sizing:border-box}#gate{font-family:Pretendard,sans-serif;background:#fffdf8;border:1px solid #ded5c6;color:#25344b;border-radius:22px;margin:6vh auto;padding:clamp(20px,5vw,38px);box-shadow:0 16px 48px #25344b0b}#gate p,#gate output{color:#545e6b;overflow-wrap:anywhere}#gate h1{margin:0;font-weight:830}#gate h1 img{display:block;margin-bottom:14px}#gate h1 span{color:#b73e45}#gate button#unlock{background:#25344b}#gate input,#gate button{min-width:0;border-color:#d4c9b3}@media(prefers-color-scheme:dark){body:has(#gate){background:#131e30}#gate{background:#202f46;color:#fff6e7;border-color:#425169}#gate p,#gate output{color:#dce4f0}#gate h1 span{color:#ffaaa4}#gate button#unlock{background:#b73e45}}</style></head><body>
-<form id="gate" autocomplete="off">
+<form hidden id="gate" autocomplete="off">
 <h1><img src="./assets/book.svg" width="60" height="60" alt="">나랑 일본어<span>랑</span></h1><p>매일 조금씩, 일본어와 가까워지는 시간.</p>
 <details id="choose" open><summary>개인용 학습 패키지 불러오기</summary>
 <input id="file" type="file" aria-label="개인용 학습 패키지">
