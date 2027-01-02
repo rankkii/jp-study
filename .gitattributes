@@ -1,0 +1,9 @@
+# 배포 해시는 줄바꿈도 포함한다.
+/src/ux51/** -text
+/legacy.html -text
+/worker.js -text
+/assets/** -text
+/ui/** -text
+/manifest.webmanifest -text
+*.png binary
+

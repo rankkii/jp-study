@@ -26,7 +26,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
    for(const name of names){
     try{r=await validate(await caches.match(u,{cacheName:name}),f);break}catch{}
    }
-   if(!r)r=await validate(await fetch(u,{cache:'no-store',credentials:'omit',redirect:'error'}),f)
+   if(!r)r=await validate(await fetch(f==='index.html'?scope+'legacy.html':u,{cache:'no-store',credentials:'omit',redirect:'error'}),f)
    await cache.put(u,r)
   }
   await self.skipWaiting()
@@ -47,7 +47,12 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const r=event.request
  if(!r.url.startsWith(scope)||r.method!=='GET')return
- const f=new URL(r.url).pathname.slice(new URL(scope).pathname.length)||'index.html'
+ const path=new URL(r.url).pathname.slice(new URL(scope).pathname.length)
+ if(!path||path==='index.html'){
+  event.respondWith(fetch(r).then(res=>{if(!res.ok)throw Error('offline');return res}).catch(async()=>validate(await(await caches.open(cacheName)).match(scope+'index.html'),'index.html')))
+  return
+ }
+ const f=path==='legacy.html'?'index.html':path
  if(!Object.hasOwn(files,f))return
  event.respondWith((async()=>validate(await(await caches.open(cacheName)).match(scope+f),f))().catch(()=>Response.error()))
 })
